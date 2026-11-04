@@ -1,0 +1,33 @@
+
+spring:
+  config:
+    activate:
+      on-profile: default
+  sql:
+    init:
+      platform: h2
+  web:
+    resources:
+      static-locations:
+        - file:../app/
+        - classpath:/META-INF/resources/
+        - classpath:/resources/
+        - classpath:/static/
+        - classpath:/public/
+
+cds:
+  data-source:
+    auto-config:
+      enabled: false
+  security:
+    mock:
+      users:
+        - name: employee1
+          password: emp123
+          roles:
+            - Employee
+
+        - name: admin1
+          password: admin123
+          roles:
+            - Admin

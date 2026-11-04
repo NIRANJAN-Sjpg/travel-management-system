@@ -1,0 +1,3 @@
+ID,travelRequest_ID,bookingType,provider,bookingRef,startDate,endDate,cost,currency,status,details
+ffffffff-ffff-ffff-ffff-ffffffffffff,bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb,FLIGHT,Air India,AI123,2026-11-18,2026-11-21,300,EUR,CONFIRMED,Round trip flight
+99999999-9999-9999-9999-999999999999,bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb,HOTEL,Taj Hotels,HT456,2026-11-18,2026-11-21,150,EUR,CONFIRMED,Three night hotel stay

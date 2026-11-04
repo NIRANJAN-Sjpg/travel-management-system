@@ -1,0 +1,73 @@
+<mvc:View
+    controllerName="berlin.travel.ui.controller.Profile"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page class="dashboardPage">
+
+        <customHeader>
+            <Toolbar>
+                <Button icon="sap-icon://nav-back"
+                    type="Transparent" press=".onBack"/>
+                <Title text="Inflection Travel Management" level="H2"/>
+                <ToolbarSpacer/>
+                <Text id="profileIdentity"/>
+                <Button icon="sap-icon://log" text="Logout"
+                    type="Transparent" press=".onLogout"/>
+            </Toolbar>
+        </customHeader>
+
+        <content>
+            <VBox class="simpleProfileContent" width="100%">
+
+                <Title text="My Profile" level="H1"/>
+
+                <VBox class="simpleProfileCard" width="100%">
+
+                    <HBox alignItems="Center" class="simpleProfileHeader">
+                        <Avatar
+                            icon="sap-icon://person-placeholder"
+                            displaySize="L"
+                            displayShape="Circle"/>
+
+                        <VBox class="simpleProfileName">
+                            <Title id="profileName"
+                                text="Loading profile..."
+                                level="H2"/>
+                            <Text text="{profile>/designation}"/>
+                            <ObjectStatus id="profileStatus"
+                                text="Loading..."
+                                state="Information"/>
+                        </VBox>
+                    </HBox>
+
+                    <Title text="Employee Details"
+                        level="H3" class="simpleProfileSubheading"/>
+
+                    <List showSeparators="Inner">
+                        <DisplayListItem label="Employee ID"
+                            value="{profile>/employeeId}"/>
+                        <DisplayListItem label="Username"
+                            value="{profile>/userName}"/>
+                        <DisplayListItem label="First Name"
+                            value="{profile>/firstName}"/>
+                        <DisplayListItem label="Last Name"
+                            value="{profile>/lastName}"/>
+                        <DisplayListItem label="Email"
+                            value="{profile>/email}"/>
+                        <DisplayListItem label="Department"
+                            value="{profile>/department}"/>
+                        <DisplayListItem label="Designation"
+                            value="{profile>/designation}"/>
+                    </List>
+
+                </VBox>
+
+                <MessageStrip id="profileMessage"
+                    text="" type="Error"
+                    showIcon="true" visible="false"/>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

@@ -1,0 +1,78 @@
+<mvc:View
+    controllerName="berlin.travel.ui.controller.EmployeeDashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:layout="sap.ui.layout">
+
+    <Page title="Employee Workspace" class="dashboardPage">
+        <customHeader>
+            <Toolbar>
+                <Title text="Inflection Travel Management" level="H2"/>
+                <ToolbarSpacer/>
+                <Text id="employeeIdentity"/>
+                <Button icon="sap-icon://log" text="Logout"
+                    type="Transparent" press=".onLogout"/>
+            </Toolbar>
+        </customHeader>
+
+        <content>
+            <VBox class="dashboardContent" width="100%">
+                <VBox class="dashboardWelcome">
+                    <Title id="employeeWelcome" text="Welcome" level="H1"/>
+                    <Text text=""
+                        class="dashboardSubtitle" visible="false"/>
+                </VBox>
+
+                <Title text="Employee Services" level="H2"
+                    class="sectionTitle"/>
+
+                <layout:Grid
+                    defaultSpan="XL3 L3 M6 S12"
+                    hSpacing="1"
+                    vSpacing="1" class="dashboardGrid">
+
+                    <GenericTile header="Create Travel Request"
+                        subheader="Submit a new business trip"
+                        press=".onCreateRequest" class="berlinDashboardTile">
+                        <tileContent>
+                            <TileContent>
+                                <ImageContent src="sap-icon://add-document"/>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                    <GenericTile header="My Travel Requests"
+                        subheader="Track status and admin comments"
+                        press=".onMyRequests" class="berlinDashboardTile">
+                        <tileContent>
+                            <TileContent>
+                                <ImageContent src="sap-icon://list"/>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                    <GenericTile header="My Profile"
+                        subheader="View your employee information"
+                        press=".onProfile" class="berlinDashboardTile">
+                        <tileContent>
+                            <TileContent>
+                                <ImageContent src="sap-icon://employee"/>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                    <GenericTile header="Travel Guidelines"
+                        subheader="Read company travel policies"
+                        press=".onGuidelines" class="berlinDashboardTile">
+                        <tileContent>
+                            <TileContent>
+                                <ImageContent src="sap-icon://book"/>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                </layout:Grid>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

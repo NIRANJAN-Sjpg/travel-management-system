@@ -1,0 +1,94 @@
+<mvc:View
+    controllerName="berlin.travel.ui.controller.CreateRequest"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <Page
+        title="Create Travel Request"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+
+        <content>
+            <VBox class="formPageContent" width="100%">
+
+                <Title text="New Business Travel Request" level="H2"/>
+                <Text text="Enter your trip details and submit for approval."/>
+
+                <Panel class="formPanel" expandable="false">
+                    <content>
+                        <VBox class="travelForm" width="100%">
+
+                            <Label text="Origin" required="true"/>
+                            <Input id="originInput" placeholder="e.g. Bengaluru"/>
+
+                            <Label text="Destination" required="true"/>
+                            <Input id="destinationInput" placeholder="e.g. Berlin"/>
+
+                            <Label text="Purpose of Travel" required="true"/>
+                            <TextArea
+                                id="purposeInput"
+                                rows="3"
+                                growing="true"
+                                placeholder="Describe the business purpose"/>
+
+                            <Label text="Travel Mode" required="true"/>
+                            <Select id="travelModeSelect" width="100%" selectedKey="Flight">
+                                <items>
+                                    <core:Item key="Flight" text="Flight"/>
+                                    <core:Item key="Train" text="Train"/>
+                                    <core:Item key="Bus" text="Bus"/>
+                                    <core:Item key="Car" text="Car"/>
+                                </items>
+                            </Select>
+
+                            <Label text="Start Date" required="true"/>
+                            <DatePicker
+                                id="startDate"
+                                width="100%"
+                                valueFormat="yyyy-MM-dd"
+                                displayFormat="medium"
+                                placeholder="Select departure date"/>
+
+                            <Label text="End Date" required="true"/>
+                            <DatePicker
+                                id="endDate"
+                                width="100%"
+                                valueFormat="yyyy-MM-dd"
+                                displayFormat="medium"
+                                placeholder="Select return date"/>
+
+                            <Label text="Estimated Cost (EUR)" required="true"/>
+                            <Input
+                                id="estimatedCost"
+                                type="Number"
+                                placeholder="e.g. 1200.00"
+                                description="EUR (two decimal places)"/>
+
+                            <MessageStrip
+                                id="formMessage"
+                                visible="false"
+                                showIcon="true"
+                                type="Error"/>
+
+                            <HBox class="formActions" justifyContent="End">
+                                <Button
+                                    text="Cancel"
+                                    type="Transparent"
+                                    press=".onNavBack"/>
+                                <Button
+                                    id="submitButton"
+                                    text="Submit Request"
+                                    type="Emphasized"
+                                    icon="sap-icon://paper-plane"
+                                    press=".onSubmit"/>
+                            </HBox>
+
+                        </VBox>
+                    </content>
+                </Panel>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

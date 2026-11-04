@@ -1,0 +1,62 @@
+<mvc:View
+    controllerName="berlin.travel.ui.controller.AdminDashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:layout="sap.ui.layout">
+
+    <Page title="Administration" class="dashboardPage">
+        <customHeader>
+            <Toolbar>
+                <Title text="Inflection Travel Management" level="H2"/>
+                <ToolbarSpacer/>
+                <Text id="adminIdentity"/>
+                <Button icon="sap-icon://log" text="Logout"
+                    type="Transparent" press=".onLogout"/>
+            </Toolbar>
+        </customHeader>
+
+        <content>
+            <VBox class="dashboardContent" width="100%">
+                <VBox class="dashboardWelcome">
+                    <Title id="adminWelcome" text="Welcome Administrator"
+                        level="H1"/>
+                </VBox>
+
+                <Title text="Administration Services" level="H2"
+                    class="sectionTitle"/>
+
+                <layout:Grid
+                    defaultSpan="XL6 L6 M6 S12"
+                    hSpacing="1"
+                    vSpacing="1"
+                    class="dashboardGrid">
+
+                    <GenericTile
+                        header="Travel Request Management"
+                        subheader="View, approve or reject employee requests"
+                        press=".onRequestManagement"
+                        class="berlinDashboardTile">
+                        <tileContent>
+                            <TileContent>
+                                <ImageContent src="sap-icon://documents"/>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        header="Employee Management"
+                        subheader="View employee records and status"
+                        press=".onEmployees"
+                        class="berlinDashboardTile">
+                        <tileContent>
+                            <TileContent>
+                                <ImageContent src="sap-icon://group"/>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                </layout:Grid>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

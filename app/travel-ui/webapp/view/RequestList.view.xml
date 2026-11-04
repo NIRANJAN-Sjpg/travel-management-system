@@ -1,0 +1,97 @@
+<mvc:View
+    controllerName="berlin.travel.ui.controller.RequestList"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page title="My Travel Requests"
+          showNavButton="true"
+          navButtonPress=".onNavBack">
+
+        <content>
+            <VBox class="requestsContent" width="100%">
+
+                <HBox justifyContent="SpaceBetween" alignItems="Center">
+                    <VBox>
+                        <Title text="My Travel Requests" level="H2"/>
+                        <Text text="Track your business travel applications and approval decisions."/>
+                    </VBox>
+                    <Button icon="sap-icon://refresh"
+                            tooltip="Refresh requests"
+                            press=".onRefresh"/>
+                </HBox>
+
+                <MessageStrip
+                    id="requestMessage"
+                    visible="false"
+                    showIcon="true"
+                    type="Error"
+                    class="requestMessage"/>
+
+                <Table
+                    id="requestsTable"
+                    items="{requests>/items}"
+                    growing="true"
+                    growingThreshold="10"
+                    noDataText="You have not submitted any travel requests yet."
+                    class="requestsTable">
+
+                    <columns>
+                        <Column width="8rem">
+                            <Text text="Request No."/>
+                        </Column>
+                        <Column>
+                            <Text text="Travel Route"/>
+                        </Column>
+                        <Column minScreenWidth="Tablet" demandPopin="true">
+                            <Text text="Travel Dates"/>
+                        </Column>
+                        <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End">
+                            <Text text="Estimated Cost"/>
+                        </Column>
+                        <Column width="9rem">
+                            <Text text="Status"/>
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem vAlign="Middle">
+                            <cells>
+                                <Text text="{requests>requestNumber}"/>
+                                <VBox>
+                                    <Text text="{requests>origin}"/>
+                                    <Text text="{requests>destination}" class="routeDestination"/>
+                                </VBox>
+                                <Text text="{requests>travelDates}"/>
+                                <Text text="{requests>costDisplay}"/>
+                                <ObjectStatus
+                                    text="{requests>status}"
+                                    state="{requests>statusState}"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+
+                <Title text="Approval Comments" level="H3" class="commentsTitle"/>
+
+                <List
+                    items="{requests>/items}"
+                    noDataText="No approval comments available."
+                    showSeparators="Inner">
+
+                    <CustomListItem>
+                        <VBox class="commentItem">
+                            <HBox justifyContent="SpaceBetween">
+                                <Title text="{requests>requestNumber}" level="H5"/>
+                                <ObjectStatus
+                                    text="{requests>approvalDecision}"
+                                    state="{requests>approvalState}"/>
+                            </HBox>
+                            <Text text="{requests>adminComments}" wrapping="true"/>
+                        </VBox>
+                    </CustomListItem>
+                </List>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

@@ -1,0 +1,96 @@
+<mvc:View
+    controllerName="berlin.travel.ui.controller.TravelGuidelines"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page title="Travel Guidelines" class="dashboardPage">
+
+        <customHeader>
+            <Toolbar>
+                <Button icon="sap-icon://nav-back"
+                    type="Transparent" press=".onBack"/>
+                <Title text="Inflection Travel Management" level="H2"/>
+                <ToolbarSpacer/>
+                <Text text="Employee Guidelines"/>
+                <Button icon="sap-icon://log" text="Logout"
+                    type="Transparent" press=".onLogout"/>
+            </Toolbar>
+        </customHeader>
+
+        <content>
+            <VBox class="dashboardContent" width="100%">
+
+                <Title text="Company Travel Guidelines"
+                    level="H1" class="sectionTitle"/>
+
+                <Text text="Follow these guidelines when planning and undertaking business travel."
+                    wrapping="true"/>
+
+                <Panel headerText="1. Travel Request Procedure"
+                    expandable="true" expanded="true" class="sapUiSmallMarginTop">
+                    <content>
+                        <List showSeparators="None">
+                            <StandardListItem title="Submit your travel request before making travel arrangements."/>
+                            <StandardListItem title="Provide accurate destination, purpose and travel dates."/>
+                            <StandardListItem title="Include a reasonable estimated travel cost."/>
+                            <StandardListItem title="Wait for the required approval before booking."/>
+                        </List>
+                    </content>
+                </Panel>
+
+                <Panel headerText="2. Approval and Booking"
+                    expandable="true" expanded="true" class="sapUiSmallMarginTop">
+                    <content>
+                        <List showSeparators="None">
+                            <StandardListItem title="Travel must be approved by the authorized administrator."/>
+                            <StandardListItem title="Do not confirm non-refundable bookings before approval."/>
+                            <StandardListItem title="Choose practical and cost-effective travel options."/>
+                            <StandardListItem title="Report changes to your itinerary to the appropriate team."/>
+                        </List>
+                    </content>
+                </Panel>
+
+                <Panel headerText="3. Accommodation"
+                    expandable="true" expanded="false" class="sapUiSmallMarginTop">
+                    <content>
+                        <List showSeparators="None">
+                            <StandardListItem title="Choose safe and reasonably priced accommodation."/>
+                            <StandardListItem title="Prefer accommodation close to the business destination."/>
+                            <StandardListItem title="Retain hotel invoices and booking confirmations."/>
+                        </List>
+                    </content>
+                </Panel>
+
+                <Panel headerText="4. Expenses and Reimbursement"
+                    expandable="true" expanded="false" class="sapUiSmallMarginTop">
+                    <content>
+                        <List showSeparators="None">
+                            <StandardListItem title="Keep receipts and supporting documents for business expenses."/>
+                            <StandardListItem title="Submit expense claims through the approved company process."/>
+                            <StandardListItem title="Ensure expenses are genuine and related to business travel."/>
+                            <StandardListItem title="Follow company-approved expense limits and reimbursement rules."/>
+                        </List>
+                    </content>
+                </Panel>
+
+                <Panel headerText="5. Employee Responsibilities"
+                    expandable="true" expanded="false" class="sapUiSmallMarginTop">
+                    <content>
+                        <List showSeparators="None">
+                            <StandardListItem title="Follow company policies and local laws during travel."/>
+                            <StandardListItem title="Maintain professional conduct throughout the trip."/>
+                            <StandardListItem title="Protect company equipment and confidential information."/>
+                            <StandardListItem title="Inform your manager about emergencies or significant travel disruptions."/>
+                        </List>
+                    </content>
+                </Panel>
+
+                <MessageStrip
+                    text="Important: These are general travel guidelines. Actual approval procedures, spending limits and reimbursement entitlements are governed by the latest official Inflection company policy."
+                    type="Information" showIcon="true"
+                    class="sapUiSmallMarginTop"/>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

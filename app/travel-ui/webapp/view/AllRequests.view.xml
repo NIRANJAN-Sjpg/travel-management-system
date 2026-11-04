@@ -1,0 +1,152 @@
+
+<mvc:View
+    controllerName="berlin.travel.ui.controller.AllRequests"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Page
+        title="Travel Request Management"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+
+        <content>
+            <VBox class="sapUiMediumMargin" width="auto">
+
+                <HBox
+                    justifyContent="SpaceBetween"
+                    alignItems="Center"
+                    class="sapUiSmallMarginBottom">
+
+                    <VBox>
+                        <Title text="All Travel Requests" level="H2"/>
+                        <Text text="Review and manage employee travel requests."/>
+                    </VBox>
+
+                    <Button
+                        icon="sap-icon://refresh"
+                        tooltip="Refresh requests"
+                        press=".onRefresh"/>
+                </HBox>
+
+                <MessageStrip
+                    id="adminRequestMessage"
+                    visible="false"
+                    showIcon="true"
+                    type="Error"
+                    class="sapUiSmallMarginBottom"/>
+
+                <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBottom">
+
+                    <SearchField
+                        id="requestSearch"
+                        width="20rem"
+                        placeholder="Search request or employee"
+                        liveChange=".onSearch"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+
+                    <Select
+                        id="statusFilter"
+                        width="12rem"
+                        selectedKey="ALL"
+                        change=".onStatusFilterChange"
+                        class="sapUiTinyMarginBottom">
+
+                        <items>
+                            <core:Item key="ALL" text="All statuses"/>
+                            <core:Item key="SUBMITTED" text="Submitted"/>
+                            <core:Item key="APPROVED" text="Approved"/>
+                            <core:Item key="REJECTED" text="Rejected"/>
+                            <core:Item key="DRAFT" text="Draft"/>
+                        </items>
+                    </Select>
+                </HBox>
+
+                <Table
+                    id="adminRequestsTable"
+                    items="{adminRequests>/items}"
+                    growing="true"
+                    growingThreshold="10"
+                    sticky="ColumnHeaders"
+                    noDataText="No travel requests found."
+                    class="requestsTable">
+
+                    <columns>
+                        <Column width="9rem">
+                            <Text text="Request No."/>
+                        </Column>
+                        <Column minScreenWidth="Tablet" demandPopin="true">
+                            <Text text="Employee"/>
+                        </Column>
+                        <Column minScreenWidth="Tablet" demandPopin="true">
+                            <Text text="Employee ID"/>
+                        </Column>
+                        <Column minScreenWidth="Tablet" demandPopin="true">
+                            <Text text="Origin"/>
+                        </Column>
+                        <Column>
+                            <Text text="Destination"/>
+                        </Column>
+                        <Column minScreenWidth="Desktop" demandPopin="true">
+                            <Text text="Purpose"/>
+                        </Column>
+                        <Column minScreenWidth="Tablet" demandPopin="true">
+                            <Text text="Travel Dates"/>
+                        </Column>
+                        <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true">
+                            <Text text="Estimated Cost"/>
+                        </Column>
+                        <Column width="8rem">
+                            <Text text="Status"/>
+                        </Column>
+                        <Column width="12rem">
+                            <Text text="Actions"/>
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem vAlign="Middle">
+                            <cells>
+                                <Text text="{adminRequests>requestNumber}"/>
+                                <Text text="{adminRequests>employeeName}"/>
+                                <Text text="{adminRequests>employeeId}"/>
+                                <Text text="{adminRequests>origin}"/>
+                                <Text text="{adminRequests>destination}"/>
+                                <Text text="{adminRequests>purpose}" maxLines="2"/>
+                                <Text text="{adminRequests>travelDates}"/>
+                                <Text text="{adminRequests>costDisplay}"/>
+
+                                <ObjectStatus
+                                    text="{adminRequests>status}"
+                                    state="{adminRequests>statusState}"/>
+
+                                <HBox alignItems="Center">
+                                    <Button
+                                        icon="sap-icon://display"
+                                        tooltip="View request"
+                                        type="Transparent"
+                                        press=".onViewRequest"/>
+
+                                    <Button
+                                        icon="sap-icon://accept"
+                                        tooltip="Approve request"
+                                        type="Accept"
+                                        enabled="{= ${adminRequests>status} === 'SUBMITTED' }"
+                                        press=".onApproveRequest"/>
+
+                                    <Button
+                                        icon="sap-icon://decline"
+                                        tooltip="Reject request"
+                                        type="Reject"
+                                        enabled="{= ${adminRequests>status} === 'SUBMITTED' }"
+                                        press=".onRejectRequest"/>
+                                </HBox>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

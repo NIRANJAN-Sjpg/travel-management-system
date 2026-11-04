@@ -1,0 +1,183 @@
+{
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "berlin.travel.ui",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "Berlin Travel Management System",
+    "description": "Employee Travel Management System",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "employeeService": {
+        "uri": "/odata/v4/EmployeeService/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "adminService": {
+        "uri": "/odata/v4/AdminService/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "berlin.travel.ui.view.App",
+      "type": "XML",
+      "id": "rootView",
+      "async": true
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.ui.core": {},
+        "sap.m": {},
+        "sap.f": {},
+        "sap.ui.layout": {},
+        "sap.tnt": {}
+      }
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "berlin.travel.ui.i18n.i18n"
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "viewPath": "berlin.travel.ui.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        {
+          "name": "login",
+          "pattern": "",
+          "target": "login"
+        },
+        {
+          "name": "employeeDashboard",
+          "pattern": "employee",
+          "target": "employeeDashboard"
+        },
+        {
+          "name": "adminDashboard",
+          "pattern": "admin",
+          "target": "adminDashboard"
+        },
+        {
+          "name": "createRequest",
+          "pattern": "employee/create-request",
+          "target": "createRequest"
+        },
+        {
+          "name": "requestList",
+          "pattern": "employee/requests",
+          "target": "requestList"
+        },
+        {
+          "name": "profile",
+          "pattern": "employee/profile",
+          "target": "profile"
+        },
+        {
+          "name": "guidelines",
+          "pattern": "employee/guidelines",
+          "target": "guidelines"
+        },
+        {
+          "name": "allRequests",
+          "pattern": "admin/requests",
+          "target": "allRequests"
+        },
+        {
+          "name": "approval",
+          "pattern": "admin/approvals",
+          "target": "approval"
+        },
+        {
+          "name": "employeeList",
+          "pattern": "admin/employees",
+          "target": "employeeList"
+        },
+        {
+          "name": "reports",
+          "pattern": "admin/reports",
+          "target": "reports"
+        }
+      ],
+      "targets": {
+        "login": {
+          "viewName": "Login",
+          "viewId": "login"
+        },
+        "employeeDashboard": {
+          "viewName": "EmployeeDashboard",
+          "viewId": "employeeDashboard"
+        },
+        "adminDashboard": {
+          "viewName": "AdminDashboard",
+          "viewId": "adminDashboard"
+        },
+        "createRequest": {
+          "viewName": "CreateRequest",
+          "viewId": "createRequest"
+        },
+        "requestList": {
+          "viewName": "RequestList",
+          "viewId": "requestList"
+        },
+        "profile": {
+          "viewName": "Profile",
+          "viewId": "profile"
+        },
+        "guidelines": {
+          "viewName": "TravelGuidelines",
+          "viewId": "guidelines"
+        },
+        "allRequests": {
+          "viewName": "AllRequests",
+          "viewId": "allRequests"
+        },
+        "approval": {
+          "viewName": "Approval",
+          "viewId": "approval"
+        },
+        "employeeList": {
+          "viewName": "EmployeeList",
+          "viewId": "employeeList"
+        },
+        "reports": {
+          "viewName": "TravelReports",
+          "viewId": "reports"
+        }
+      }
+    }
+  }
+}
