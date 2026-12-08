@@ -1,6 +1,66 @@
 <mvc:View
-  xmlns:mvc="sap.ui.core.mvc"
-  xmlns="sap.m"
-  displayBlock="true">
-  <App id="app"/>
+    controllerName="berlin.travel.ui.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:tnt="sap.tnt"
+    displayBlock="true">
+
+    <Page
+        id="shellPage"
+        showHeader="true"
+        enableScrolling="false"
+        class="appShellPage">
+
+        <customHeader>
+            <tnt:ToolHeader id="appTopHeader" class="appTopHeader">
+                <HBox alignItems="Center" class="appBrandBox">
+                    <Avatar
+                        src="sap-icon://flight"
+                        displaySize="XS"
+                        displayShape="Square"
+                        backgroundColor="Accent6"/>
+                    <Title text="Inflexion" level="H3" class="appBrandTitle"/>
+                </HBox>
+
+                <Select
+                    id="roleSelect"
+                    selectedKey="{appModel>/role}"
+                    change=".onRoleChange"
+                    width="8.5rem"
+                    class="appRoleSelect">
+                    <core:Item key="Employee" text="Employee"/>
+                    <core:Item key="Admin" text="Admin"/>
+                </Select>
+
+                <Button
+                    id="navHomeBtn"
+                    text="Home"
+                    type="Transparent"
+                    press=".onNavHome"
+                    class="appNavBtn"/>
+
+                <Button
+                    id="navRequestsBtn"
+                    text="Travel Requests"
+                    icon="sap-icon://slim-arrow-down"
+                    iconFirst="false"
+                    type="Transparent"
+                    press=".onOpenRequestsMenu"
+                    class="appNavBtn"/>
+
+                <ToolbarSpacer/>
+
+                <ObjectStatus
+                    id="roleBadge"
+                    text="{appModel>/role}"
+                    state="{= ${appModel>/role} === 'Admin' ? 'Warning' : 'Information' }"
+                    class="statusPill"/>
+            </tnt:ToolHeader>
+        </customHeader>
+
+        <content>
+            <App id="app"/>
+        </content>
+    </Page>
 </mvc:View>

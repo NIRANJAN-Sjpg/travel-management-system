@@ -1,150 +1,170 @@
-
 <mvc:View
     controllerName="berlin.travel.ui.controller.AllRequests"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:core="sap.ui.core">
 
-    <Page
-        title="Travel Request Management"
-        showNavButton="true"
-        navButtonPress=".onNavBack">
-
+    <Page showHeader="false">
         <content>
-            <VBox class="sapUiMediumMargin" width="auto">
+            <VBox class="pageContainer">
 
-                <HBox
-                    justifyContent="SpaceBetween"
-                    alignItems="Center"
-                    class="sapUiSmallMarginBottom">
-
-                    <VBox>
-                        <Title text="All Travel Requests" level="H2"/>
-                        <Text text="Review and manage employee travel requests."/>
-                    </VBox>
-
-                    <Button
-                        icon="sap-icon://refresh"
-                        tooltip="Refresh requests"
-                        press=".onRefresh"/>
-                </HBox>
+                <VBox>
+                    <Title text="{adminRequests>/pageTitle}" level="H1"/>
+                    <Text text="{adminRequests>/pageSubtitle}" class="tableCardSubtitle"/>
+                </VBox>
 
                 <MessageStrip
                     id="adminRequestMessage"
                     visible="false"
                     showIcon="true"
-                    type="Error"
-                    class="sapUiSmallMarginBottom"/>
+                    type="Error"/>
 
-                <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBottom">
+                <VBox class="appCard filterCard">
+                    <HBox wrap="Wrap" alignItems="End" class="filterRow">
+                        <VBox class="filterFieldGroup">
+                            <Label text="Search" class="filterFieldLabel"/>
+                            <SearchField
+                                id="requestSearch"
+                                width="16rem"
+                                value="{adminRequests>/searchQuery}"
+                                placeholder="Search request or employee"
+                                search=".onApplyFilters"
+                                liveChange=".onSearchLiveChange"/>
+                        </VBox>
 
-                    <SearchField
-                        id="requestSearch"
-                        width="20rem"
-                        placeholder="Search request or employee"
-                        liveChange=".onSearch"
-                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                        <VBox class="filterFieldGroup">
+                            <Label text="Status" class="filterFieldLabel"/>
+                            <Select
+                                id="statusFilter"
+                                width="12rem"
+                                selectedKey="{adminRequests>/selectedStatus}"
+                                change=".onStatusFilterChange">
+                                <items>
+                                    <core:Item key="ALL" text="All"/>
+                                    <core:Item key="SUBMITTED" text="Submitted"/>
+                                    <core:Item key="APPROVED" text="Approved"/>
+                                    <core:Item key="REJECTED" text="Rejected"/>
+                                    <core:Item key="DRAFT" text="Draft"/>
+                                </items>
+                            </Select>
+                        </VBox>
 
-                    <Select
-                        id="statusFilter"
-                        width="12rem"
-                        selectedKey="ALL"
-                        change=".onStatusFilterChange"
-                        class="sapUiTinyMarginBottom">
+                        <VBox class="filterFieldGroup">
+                            <Label text="Employee Name" class="filterFieldLabel"/>
+                            <Input
+                                id="adminEmployeeNameFilter"
+                                width="14rem"
+                                value="{adminRequests>/employeeNameQuery}"
+                                placeholder="Filter by employee name"
+                                liveChange=".onEmployeeNameChange"
+                                submit=".onApplyFilters"/>
+                        </VBox>
+
+                        <HBox class="filterRow">
+                            <Button
+                                text="Go"
+                                type="Emphasized"
+                                press=".onApplyFilters"/>
+                            <Button
+                                text="Clear"
+                                type="Transparent"
+                                press=".onClearFilters"/>
+                        </HBox>
+                    </HBox>
+                </VBox>
+
+                <VBox class="appCard tableCard">
+                    <HBox justifyContent="SpaceBetween" alignItems="Center" class="tableCardHeader">
+                        <Title
+                            text="{= ${adminRequests>/pageTitle} + ' (' + ${adminRequests>/items/length} + ')' }"
+                            level="H3"
+                            class="tableCardTitle"/>
+                        <Button
+                            icon="sap-icon://refresh"
+                            tooltip="Refresh requests"
+                            type="Transparent"
+                            press=".onRefresh"/>
+                    </HBox>
+
+                    <Table
+                        id="adminRequestsTable"
+                        items="{adminRequests>/items}"
+                        growing="true"
+                        growingThreshold="15"
+                        sticky="ColumnHeaders"
+                        busy="{adminRequests>/loading}"
+                        noDataText="{adminRequests>/noDataText}"
+                        class="requestsTable">
+
+                        <columns>
+                            <Column width="7.5rem">
+                                <Text text="Request No."/>
+                            </Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="Employee Name"/>
+                            </Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="Origin"/>
+                            </Column>
+                            <Column>
+                                <Text text="Destination"/>
+                            </Column>
+                            <Column minScreenWidth="Desktop" demandPopin="true">
+                                <Text text="Purpose"/>
+                            </Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="Travel Dates"/>
+                            </Column>
+                            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="Estimated Cost"/>
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="Status"/>
+                            </Column>
+                            <Column width="7.5rem">
+                                <Text text="Actions"/>
+                            </Column>
+                        </columns>
 
                         <items>
-                            <core:Item key="ALL" text="All statuses"/>
-                            <core:Item key="SUBMITTED" text="Submitted"/>
-                            <core:Item key="APPROVED" text="Approved"/>
-                            <core:Item key="REJECTED" text="Rejected"/>
-                            <core:Item key="DRAFT" text="Draft"/>
+                            <ColumnListItem
+                                type="Navigation"
+                                press=".onOpenRequest"
+                                vAlign="Middle">
+                                <cells>
+                                    <Text text="{adminRequests>requestNumber}"/>
+                                    <Text text="{adminRequests>employeeName}"/>
+                                    <Text text="{adminRequests>origin}"/>
+                                    <Text text="{adminRequests>destination}"/>
+                                    <Text text="{adminRequests>purpose}" maxLines="2"/>
+                                    <Text text="{adminRequests>travelDates}"/>
+                                    <Text text="{adminRequests>costDisplay}"/>
+
+                                    <ObjectStatus
+                                        text="{adminRequests>status}"
+                                        state="{adminRequests>statusState}"
+                                        class="statusPill"/>
+
+                                    <HBox alignItems="Center">
+                                        <Button
+                                            icon="sap-icon://accept"
+                                            tooltip="Approve request"
+                                            type="Accept"
+                                            enabled="{= ${adminRequests>status} === 'SUBMITTED' }"
+                                            press=".onApproveRequest"/>
+
+                                        <Button
+                                            icon="sap-icon://decline"
+                                            tooltip="Reject request"
+                                            type="Reject"
+                                            enabled="{= ${adminRequests>status} === 'SUBMITTED' }"
+                                            press=".onRejectRequest"/>
+                                    </HBox>
+                                </cells>
+                            </ColumnListItem>
                         </items>
-                    </Select>
-                </HBox>
-
-                <Table
-                    id="adminRequestsTable"
-                    items="{adminRequests>/items}"
-                    growing="true"
-                    growingThreshold="10"
-                    sticky="ColumnHeaders"
-                    noDataText="No travel requests found."
-                    class="requestsTable">
-
-                    <columns>
-                        <Column width="9rem">
-                            <Text text="Request No."/>
-                        </Column>
-                        <Column minScreenWidth="Tablet" demandPopin="true">
-                            <Text text="Employee"/>
-                        </Column>
-                        <Column minScreenWidth="Tablet" demandPopin="true">
-                            <Text text="Employee ID"/>
-                        </Column>
-                        <Column minScreenWidth="Tablet" demandPopin="true">
-                            <Text text="Origin"/>
-                        </Column>
-                        <Column>
-                            <Text text="Destination"/>
-                        </Column>
-                        <Column minScreenWidth="Desktop" demandPopin="true">
-                            <Text text="Purpose"/>
-                        </Column>
-                        <Column minScreenWidth="Tablet" demandPopin="true">
-                            <Text text="Travel Dates"/>
-                        </Column>
-                        <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true">
-                            <Text text="Estimated Cost"/>
-                        </Column>
-                        <Column width="8rem">
-                            <Text text="Status"/>
-                        </Column>
-                        <Column width="12rem">
-                            <Text text="Actions"/>
-                        </Column>
-                    </columns>
-
-                    <items>
-                        <ColumnListItem vAlign="Middle">
-                            <cells>
-                                <Text text="{adminRequests>requestNumber}"/>
-                                <Text text="{adminRequests>employeeName}"/>
-                                <Text text="{adminRequests>employeeId}"/>
-                                <Text text="{adminRequests>origin}"/>
-                                <Text text="{adminRequests>destination}"/>
-                                <Text text="{adminRequests>purpose}" maxLines="2"/>
-                                <Text text="{adminRequests>travelDates}"/>
-                                <Text text="{adminRequests>costDisplay}"/>
-
-                                <ObjectStatus
-                                    text="{adminRequests>status}"
-                                    state="{adminRequests>statusState}"/>
-
-                                <HBox alignItems="Center">
-                                    <Button
-                                        icon="sap-icon://display"
-                                        tooltip="View request"
-                                        type="Transparent"
-                                        press=".onViewRequest"/>
-
-                                    <Button
-                                        icon="sap-icon://accept"
-                                        tooltip="Approve request"
-                                        type="Accept"
-                                        enabled="{= ${adminRequests>status} === 'SUBMITTED' }"
-                                        press=".onApproveRequest"/>
-
-                                    <Button
-                                        icon="sap-icon://decline"
-                                        tooltip="Reject request"
-                                        type="Reject"
-                                        enabled="{= ${adminRequests>status} === 'SUBMITTED' }"
-                                        press=".onRejectRequest"/>
-                                </HBox>
-                            </cells>
-                        </ColumnListItem>
-                    </items>
-                </Table>
+                    </Table>
+                </VBox>
 
             </VBox>
         </content>

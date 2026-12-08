@@ -1,4 +1,3 @@
-
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
@@ -10,7 +9,7 @@ sap.ui.define([
     "sap/m/Button",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
-    "../model/Auth"
+    "../model/RequestStatus"
 ], function (
     Controller,
     JSONModel,
@@ -22,52 +21,59 @@ sap.ui.define([
     Button,
     MessageBox,
     MessageToast,
-    Auth
+    RequestStatus
 ) {
     "use strict";
 
     return Controller.extend("berlin.travel.ui.controller.AllRequests", {
 
         onInit: function () {
-            var session = Auth.getSession();
+            this._allItems = [];
+            this._decisionInProgress = false;
+            this._skipNextRouteReload = false;
 
-            if (!session || session.role !== "Admin") {
-                this.getOwnerComponent().getRouter()
-                    .navTo("login", {}, true);
+            var meta = RequestStatus.getFilterMeta("ALL", "Admin");
+            this.getView().setModel(new JSONModel({
+                items: [],
+                loading: false,
+                selectedStatus: meta.key,
+                pageTitle: meta.title,
+                pageSubtitle: meta.subtitle,
+                noDataText: meta.noDataText,
+                searchQuery: "",
+                employeeNameQuery: ""
+            }), "adminRequests");
+
+            this.getOwnerComponent()
+                .getRouter()
+                .getRoute("allRequests")
+                .attachPatternMatched(this._onRouteMatched, this);
+        },
+
+        _onRouteMatched: function (event) {
+            if (this._skipNextRouteReload) {
+                this._skipNextRouteReload = false;
                 return;
             }
 
-            this._allItems = [];
-            this._requestContexts = {};
-            this._decisionInProgress = false;
+            var args = event.getParameter("arguments") || {};
+            var query = args["?query"] || {};
+            var status = RequestStatus.normalizeFilterKey(query.status);
+            var meta = RequestStatus.getFilterMeta(status, "Admin");
+            var model = this.getView().getModel("adminRequests");
 
-            this.getView().setModel(new JSONModel({
-                items: []
-            }), "adminRequests");
+            model.setProperty("/selectedStatus", meta.key);
+            model.setProperty("/pageTitle", meta.title);
+            model.setProperty("/pageSubtitle", meta.subtitle);
+            model.setProperty("/noDataText", meta.noDataText);
+            model.setProperty("/searchQuery", "");
+            model.setProperty("/employeeNameQuery", "");
 
             this._loadRequests();
-        },
-
-        onNavBack: function () {
-            this.getOwnerComponent().getRouter()
-                .navTo("adminDashboard");
         },
 
         onRefresh: function () {
             this._loadRequests();
-        },
-
-        _statusState: function (status) {
-            switch ((status || "").toUpperCase()) {
-                case "APPROVED":
-                    return "Success";
-                case "REJECTED":
-                    return "Error";
-                case "SUBMITTED":
-                    return "Information";
-                default:
-                    return "Warning";
-            }
         },
 
         _formatDate: function (value) {
@@ -88,40 +94,18 @@ sap.ui.define([
             var requestsModel = this.getView().getModel("adminRequests");
 
             message.setVisible(false);
+            requestsModel.setProperty("/loading", true);
             requestsModel.setProperty("/items", []);
-
             this._allItems = [];
-            this._requestContexts = {};
 
             if (!model) {
-                message.setText(
-                    "Admin service is unavailable. Please log in again."
-                );
+                message.setText("Admin service is unavailable.");
                 message.setVisible(true);
+                requestsModel.setProperty("/loading", false);
                 return;
             }
 
             try {
-                var employeeBinding = model.bindList(
-                    "/Employees",
-                    undefined,
-                    undefined,
-                    [],
-                    {
-                        $select: "ID,employeeId,userName,firstName,lastName"
-                    }
-                );
-
-                var employeeContexts =
-                    await employeeBinding.requestContexts(0, 500);
-
-                var employeeMap = {};
-
-                employeeContexts.forEach(function (context) {
-                    var employee = context.getObject();
-                    employeeMap[employee.ID] = employee;
-                });
-
                 var requestBinding = model.bindList(
                     "/TravelRequests",
                     undefined,
@@ -129,53 +113,41 @@ sap.ui.define([
                     [],
                     {
                         $select:
-                            "ID,requestNumber,employee_ID,origin,destination," +
+                            "ID,requestNumber,employeeName,origin,destination," +
                             "purpose,travelMode,startDate,endDate," +
                             "estimatedCost,currency,status"
                     }
                 );
 
-                var requestContexts =
-                    await requestBinding.requestContexts(0, 500);
+                var requestContexts = await requestBinding.requestContexts(0, 500);
 
                 this._allItems = requestContexts.map(function (context) {
                     var request = context.getObject();
-
-                    this._requestContexts[request.ID] = context;
-
-                    var employee = employeeMap[request.employee_ID] || {};
+                    var status = RequestStatus.normalizeStatus(request.status);
                     var cost = Number(request.estimatedCost || 0);
 
                     return {
                         ID: request.ID,
                         requestNumber: request.requestNumber || "—",
-
-                        employeeName: [
-                            employee.firstName || "",
-                            employee.lastName || ""
-                        ].join(" ").trim() ||
-                            employee.userName || "Unknown",
-
-                        employeeId: employee.employeeId || "—",
+                        employeeName: request.employeeName || "Unknown",
                         origin: request.origin || "—",
                         destination: request.destination || "—",
                         purpose: request.purpose || "—",
                         travelMode: request.travelMode || "—",
-
                         travelDates:
                             this._formatDate(request.startDate) +
                             " – " +
                             this._formatDate(request.endDate),
-
                         costDisplay:
                             (request.currency || "EUR") +
                             " " +
                             cost.toFixed(2),
-
-                        status: request.status || "DRAFT",
-                        statusState: this._statusState(request.status)
+                        status: status,
+                        statusState: RequestStatus.getStatusState(status)
                     };
                 }.bind(this));
+
+                requestBinding.destroy();
 
                 this._allItems.sort(function (a, b) {
                     return a.requestNumber.localeCompare(b.requestNumber);
@@ -186,103 +158,116 @@ sap.ui.define([
             } catch (error) {
                 console.error("Admin requests loading error:", error);
 
-                message.setText(
-                    error.message || "Unable to load travel requests."
-                );
+                message.setText(error.message || "Unable to load travel requests.");
                 message.setVisible(true);
+            } finally {
+                requestsModel.setProperty("/loading", false);
             }
         },
 
-        onSearch: function () {
+        onSearchLiveChange: function (event) {
+            var query = event.getParameter("newValue");
+            if (query === undefined) {
+                query = event.getSource().getValue();
+            }
+
+            this.getView().getModel("adminRequests")
+                .setProperty("/searchQuery", (query || "").trim());
+
             this._applyFilters();
         },
 
-        onStatusFilterChange: function () {
+        onEmployeeNameChange: function (event) {
+            var query = event.getParameter("value");
+            if (query === undefined) {
+                query = event.getSource().getValue();
+            }
+
+            this.getView().getModel("adminRequests")
+                .setProperty("/employeeNameQuery", (query || "").trim());
+
             this._applyFilters();
+        },
+
+        onStatusFilterChange: function (event) {
+            var status = RequestStatus.normalizeFilterKey(
+                event.getSource().getSelectedKey()
+            );
+
+            this._setStatusAndSyncUrl(status);
+            this._applyFilters();
+        },
+
+        onApplyFilters: function () {
+            this._applyFilters();
+        },
+
+        onClearFilters: function () {
+            var model = this.getView().getModel("adminRequests");
+            model.setProperty("/searchQuery", "");
+            model.setProperty("/employeeNameQuery", "");
+            this._setStatusAndSyncUrl("ALL");
+            this._applyFilters();
+        },
+
+        _setStatusAndSyncUrl: function (statusKey) {
+            var meta = RequestStatus.getFilterMeta(statusKey, "Admin");
+            var model = this.getView().getModel("adminRequests");
+
+            model.setProperty("/selectedStatus", meta.key);
+            model.setProperty("/pageTitle", meta.title);
+            model.setProperty("/pageSubtitle", meta.subtitle);
+            model.setProperty("/noDataText", meta.noDataText);
+
+            this._skipNextRouteReload = true;
+            if (meta.key === "ALL") {
+                this.getOwnerComponent().getRouter().navTo("allRequests", {}, true);
+            } else {
+                this.getOwnerComponent().getRouter().navTo("allRequests", {
+                    "?query": { status: meta.key }
+                }, true);
+            }
         },
 
         _applyFilters: function () {
-            var search = (
-                this.byId("requestSearch").getValue() || ""
-            ).toLowerCase();
-
-            var status = this.byId("statusFilter").getSelectedKey();
+            var model = this.getView().getModel("adminRequests");
+            var search = (model.getProperty("/searchQuery") || "").toLowerCase();
+            var nameQuery = (model.getProperty("/employeeNameQuery") || "").toLowerCase();
+            var status = model.getProperty("/selectedStatus");
 
             var filtered = this._allItems.filter(function (item) {
                 var matchesSearch =
                     !search ||
                     item.requestNumber.toLowerCase().includes(search) ||
                     item.employeeName.toLowerCase().includes(search) ||
-                    item.employeeId.toLowerCase().includes(search) ||
-                    item.destination.toLowerCase().includes(search);
+                    item.origin.toLowerCase().includes(search) ||
+                    item.destination.toLowerCase().includes(search) ||
+                    item.purpose.toLowerCase().includes(search);
 
-                var matchesStatus =
-                    status === "ALL" || item.status === status;
+                var matchesName =
+                    !nameQuery ||
+                    item.employeeName.toLowerCase().includes(nameQuery);
 
-                return matchesSearch && matchesStatus;
+                var matchesStatus = RequestStatus.matchesFilter(item.status, status);
+
+                return matchesSearch && matchesName && matchesStatus;
             });
 
-            this.getView().getModel("adminRequests")
-                .setProperty("/items", filtered);
+            model.setProperty("/items", filtered);
         },
 
-        onViewRequest: function (event) {
-            var item = event.getSource()
-                .getBindingContext("adminRequests")
-                .getObject();
+        onOpenRequest: function (event) {
+            var context = event.getSource().getBindingContext("adminRequests");
 
-            var dialog = new Dialog({
-                title: "Travel Request Details",
-                contentWidth: "32rem",
+            if (!context) {
+                return;
+            }
 
-                content: [
-                    new VBox({
-                        class: "sapUiMediumMargin",
-                        items: [
-                            new Label({ text: "Request Number" }),
-                            new Text({ text: item.requestNumber }),
+            var requestId = context.getProperty("ID");
 
-                            new Label({ text: "Employee" }),
-                            new Text({ text: item.employeeName }),
-
-                            new Label({ text: "Employee ID" }),
-                            new Text({ text: item.employeeId }),
-
-                            new Label({ text: "Origin" }),
-                            new Text({ text: item.origin }),
-
-                            new Label({ text: "Destination" }),
-                            new Text({ text: item.destination }),
-
-                            new Label({ text: "Purpose" }),
-                            new Text({ text: item.purpose }),
-
-                            new Label({ text: "Travel Mode" }),
-                            new Text({ text: item.travelMode }),
-
-                            new Label({ text: "Travel Dates" }),
-                            new Text({ text: item.travelDates }),
-
-                            new Label({ text: "Estimated Cost" }),
-                            new Text({ text: item.costDisplay }),
-
-                            new Label({ text: "Status" }),
-                            new Text({ text: item.status })
-                        ]
-                    })
-                ],
-
-                endButton: new Button({
-                    text: "Close",
-                    press: function () {
-                        dialog.close();
-                        dialog.destroy();
-                    }
-                })
+            this.getOwnerComponent().getRouter().navTo("requestObject", {
+                requestId: requestId
             });
-
-            this.getView().addDependent(dialog);
-            dialog.open();
         },
 
         onApproveRequest: function (event) {
@@ -291,9 +276,7 @@ sap.ui.define([
                 .getObject();
 
             if (item.status !== "SUBMITTED") {
-                MessageToast.show(
-                    "Only submitted requests can be approved."
-                );
+                MessageToast.show("Only submitted requests can be approved.");
                 return;
             }
 
@@ -301,7 +284,6 @@ sap.ui.define([
                 "Approve travel request " + item.requestNumber + "?",
                 {
                     title: "Confirm Approval",
-
                     onClose: function (action) {
                         if (action === MessageBox.Action.OK) {
                             this._saveDecision(
@@ -321,9 +303,7 @@ sap.ui.define([
                 .getObject();
 
             if (item.status !== "SUBMITTED") {
-                MessageToast.show(
-                    "Only submitted requests can be rejected."
-                );
+                MessageToast.show("Only submitted requests can be rejected.");
                 return;
             }
 
@@ -337,36 +317,24 @@ sap.ui.define([
             var dialog = new Dialog({
                 title: "Reject Travel Request",
                 contentWidth: "28rem",
-
                 content: [
                     new VBox({
                         class: "sapUiMediumMargin",
                         items: [
-                            new Text({
-                                text: "Request: " + item.requestNumber
-                            }),
-
-                            new Label({
-                                text: "Rejection reason",
-                                required: true
-                            }),
-
+                            new Text({ text: "Request: " + item.requestNumber }),
+                            new Label({ text: "Rejection reason", required: true }),
                             reasonInput
                         ]
                     })
                 ],
-
                 beginButton: new Button({
                     text: "Reject Request",
                     type: "Reject",
-
                     press: function () {
                         var reason = reasonInput.getValue().trim();
 
                         if (!reason) {
-                            MessageToast.show(
-                                "Please enter a rejection reason."
-                            );
+                            MessageToast.show("Please enter a rejection reason.");
                             return;
                         }
 
@@ -376,7 +344,6 @@ sap.ui.define([
                         this._saveDecision(item, "REJECTED", reason);
                     }.bind(this)
                 }),
-
                 endButton: new Button({
                     text: "Cancel",
                     press: function () {
@@ -390,7 +357,6 @@ sap.ui.define([
             dialog.open();
         },
 
-        // CAP Java backend handles all approval business logic.
         _saveDecision: async function (item, decision, comments) {
             var model = this.getOwnerComponent().getModel("service");
 
@@ -404,9 +370,7 @@ sap.ui.define([
             }
 
             if (item.status !== "SUBMITTED") {
-                MessageBox.warning(
-                    "This request has already been processed. Please refresh."
-                );
+                MessageBox.warning("This request has already been processed. Please refresh.");
                 return;
             }
 
@@ -414,9 +378,7 @@ sap.ui.define([
             this.getView().setBusy(true);
 
             try {
-                var operation = model.bindContext(
-                    "/decideTravelRequest(...)"
-                );
+                var operation = model.bindContext("/decideTravelRequest(...)");
 
                 operation.setParameter("requestID", item.ID);
                 operation.setParameter("decision", decision);
@@ -425,28 +387,18 @@ sap.ui.define([
                 await operation.execute();
 
                 MessageToast.show(
-                    item.requestNumber + " has been " +
-                    decision.toLowerCase() + "."
+                    item.requestNumber + " has been " + decision.toLowerCase() + "."
                 );
 
                 await this._loadRequests();
 
             } catch (error) {
                 console.error("Decision error:", error);
-
-                var message = "Unable to process the travel request.";
-
-                if (error.message) {
-                    message = error.message;
-                }
-
-                MessageBox.error(message);
-
+                MessageBox.error(error.message || "Unable to process the travel request.");
             } finally {
                 this._decisionInProgress = false;
                 this.getView().setBusy(false);
             }
         }
-
     });
 });

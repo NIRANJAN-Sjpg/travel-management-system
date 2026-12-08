@@ -3,54 +3,175 @@ sap.ui.define([
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/model/json/JSONModel",
-    "../model/Auth"
-], function (Controller, Filter, FilterOperator, JSONModel, Auth) {
+    "../model/Auth",
+    "../model/RequestStatus"
+], function (Controller, Filter, FilterOperator, JSONModel, Auth, RequestStatus) {
     "use strict";
 
     return Controller.extend("berlin.travel.ui.controller.RequestList", {
 
         onInit: function () {
+            this._skipNextRouteReload = false;
+
+            var meta = RequestStatus.getFilterMeta("ALL", "Employee");
             this.getView().setModel(
                 new JSONModel({
                     items: [],
-                    loading: false
+                    allItems: [],
+                    loading: false,
+                    selectedStatus: meta.key,
+                    pageTitle: meta.title,
+                    pageSubtitle: meta.subtitle,
+                    noDataText: meta.noDataText,
+                    searchQuery: "",
+                    employeeNameQuery: ""
                 }),
                 "requests"
             );
 
-            var session = Auth.getSession();
+            this.getOwnerComponent()
+                .getRouter()
+                .getRoute("requestList")
+                .attachPatternMatched(this._onRouteMatched, this);
+        },
 
-            if (!session || session.role !== "Employee") {
-                this.getOwnerComponent()
-                    .getRouter()
-                    .navTo("login", {}, true);
+        _onRouteMatched: function (event) {
+            if (this._skipNextRouteReload) {
+                this._skipNextRouteReload = false;
                 return;
             }
+
+            var args = event.getParameter("arguments") || {};
+            var query = args["?query"] || {};
+            var status = RequestStatus.normalizeFilterKey(query.status);
+            var meta = RequestStatus.getFilterMeta(status, "Employee");
+            var model = this.getView().getModel("requests");
+
+            model.setProperty("/selectedStatus", meta.key);
+            model.setProperty("/pageTitle", meta.title);
+            model.setProperty("/pageSubtitle", meta.subtitle);
+            model.setProperty("/noDataText", meta.noDataText);
+            model.setProperty("/searchQuery", "");
+            model.setProperty("/employeeNameQuery", "");
 
             this._loadRequests();
         },
 
-        onNavBack: function () {
-            this.getOwnerComponent()
-                .getRouter()
-                .navTo("employeeDashboard");
+        onCreateRequest: function () {
+            this.getOwnerComponent().getRouter().navTo("createRequest");
         },
 
         onRefresh: function () {
             this._loadRequests();
         },
 
-        _statusState: function (status) {
-            switch ((status || "").toUpperCase()) {
-                case "APPROVED":
-                    return "Success";
-                case "REJECTED":
-                    return "Error";
-                case "SUBMITTED":
-                    return "Information";
-                default:
-                    return "Warning";
+        onOpenRequest: function (event) {
+            var context = event.getSource().getBindingContext("requests");
+
+            if (!context) {
+                return;
             }
+
+            var requestId = context.getProperty("ID");
+
+            this.getOwnerComponent()
+                .getRouter()
+                .navTo("requestObject", {
+                    requestId: requestId
+                });
+        },
+
+        onStatusFilterChange: function (event) {
+            var selectedStatus = RequestStatus.normalizeFilterKey(
+                event.getSource().getSelectedKey()
+            );
+
+            this._setStatusAndSyncUrl(selectedStatus);
+            this._applyFilters();
+        },
+
+        onSearchLiveChange: function (event) {
+            var query = event.getParameter("newValue");
+            if (query === undefined) {
+                query = event.getSource().getValue();
+            }
+
+            this.getView().getModel("requests")
+                .setProperty("/searchQuery", (query || "").trim());
+
+            this._applyFilters();
+        },
+
+        onEmployeeNameChange: function (event) {
+            var query = event.getParameter("value");
+            if (query === undefined) {
+                query = event.getSource().getValue();
+            }
+
+            this.getView().getModel("requests")
+                .setProperty("/employeeNameQuery", (query || "").trim());
+
+            this._applyFilters();
+        },
+
+        onApplyFilters: function () {
+            this._applyFilters();
+        },
+
+        onClearFilters: function () {
+            var model = this.getView().getModel("requests");
+
+            model.setProperty("/searchQuery", "");
+            model.setProperty("/employeeNameQuery", "");
+            this._setStatusAndSyncUrl("ALL");
+            this._applyFilters();
+        },
+
+        _setStatusAndSyncUrl: function (statusKey) {
+            var meta = RequestStatus.getFilterMeta(statusKey, "Employee");
+            var model = this.getView().getModel("requests");
+
+            model.setProperty("/selectedStatus", meta.key);
+            model.setProperty("/pageTitle", meta.title);
+            model.setProperty("/pageSubtitle", meta.subtitle);
+            model.setProperty("/noDataText", meta.noDataText);
+
+            this._skipNextRouteReload = true;
+            if (meta.key === "ALL") {
+                this.getOwnerComponent().getRouter().navTo("requestList", {}, true);
+            } else {
+                this.getOwnerComponent().getRouter().navTo("requestList", {
+                    "?query": { status: meta.key }
+                }, true);
+            }
+        },
+
+        _applyFilters: function () {
+            var model = this.getView().getModel("requests");
+            var allItems = model.getProperty("/allItems") || [];
+            var selectedStatus = model.getProperty("/selectedStatus");
+            var searchQuery = (model.getProperty("/searchQuery") || "").toLowerCase();
+            var nameQuery = (model.getProperty("/employeeNameQuery") || "").toLowerCase();
+
+            var filteredItems = allItems.filter(function (item) {
+                var matchesStatus = RequestStatus.matchesFilter(item.status, selectedStatus);
+
+                var matchesSearch =
+                    !searchQuery ||
+                    (item.requestNumber || "").toLowerCase().indexOf(searchQuery) !== -1 ||
+                    (item.employeeName || "").toLowerCase().indexOf(searchQuery) !== -1 ||
+                    (item.origin || "").toLowerCase().indexOf(searchQuery) !== -1 ||
+                    (item.destination || "").toLowerCase().indexOf(searchQuery) !== -1 ||
+                    (item.purpose || "").toLowerCase().indexOf(searchQuery) !== -1;
+
+                var matchesName =
+                    !nameQuery ||
+                    (item.employeeName || "").toLowerCase().indexOf(nameQuery) !== -1;
+
+                return matchesStatus && matchesSearch && matchesName;
+            });
+
+            model.setProperty("/items", filteredItems);
         },
 
         _formatDate: function (value) {
@@ -65,18 +186,6 @@ sap.ui.define([
                 : date.toLocaleDateString();
         },
 
-        _formatDateTime: function (value) {
-            if (!value) {
-                return "Not available";
-            }
-
-            var date = new Date(value);
-
-            return isNaN(date.getTime())
-                ? value
-                : date.toLocaleString();
-        },
-
         _loadRequests: async function () {
             var session = Auth.getSession();
             var model = this.getOwnerComponent().getModel("service");
@@ -89,12 +198,11 @@ sap.ui.define([
 
             requestsModel.setProperty("/loading", true);
             requestsModel.setProperty("/items", []);
+            requestsModel.setProperty("/allItems", []);
 
             if (!session || !model) {
                 if (message) {
-                    message.setText(
-                        "Your session has expired. Please log in again."
-                    );
+                    message.setText("Backend service is unavailable.");
                     message.setVisible(true);
                 }
 
@@ -103,173 +211,115 @@ sap.ui.define([
             }
 
             try {
-                // 1. Find the logged-in employee.
                 var employeeBinding = model.bindList(
                     "/Employees",
                     undefined,
                     undefined,
-                    [
-                        new Filter(
-                            "userName",
-                            FilterOperator.EQ,
-                            session.username
-                        )
-                    ],
-                    {
-                        $select: "ID,userName,firstName,lastName"
-                    }
+                    [new Filter("userName", FilterOperator.EQ, session.username)],
+                    { $select: "ID,userName,firstName,lastName" }
                 );
 
-                var employeeContexts =
-                    await employeeBinding.requestContexts(0, 1);
+                var employeeContexts = await employeeBinding.requestContexts(0, 1);
 
                 if (!employeeContexts.length) {
+                    employeeBinding.destroy();
                     throw new Error("Employee profile not found.");
                 }
 
                 var employee = employeeContexts[0].getObject();
+                employeeBinding.destroy();
 
-                // 2. Load only this employee's travel requests.
                 var requestBinding = model.bindList(
                     "/TravelRequests",
                     undefined,
                     undefined,
-                    [
-                        new Filter(
-                            "employee_ID",
-                            FilterOperator.EQ,
-                            employee.ID
-                        )
-                    ],
+                    [new Filter("employee_ID", FilterOperator.EQ, employee.ID)],
                     {
                         $select:
-                            "ID,requestNumber,employee_ID,origin,destination," +
-                            "startDate,endDate,estimatedCost,currency,status,createdAt"
+                            "ID,requestNumber,employeeName,employee_ID,origin,destination," +
+                            "purpose,travelMode,startDate,endDate,estimatedCost,currency,status,createdAt"
                     }
                 );
 
-                var requestContexts =
-                    await requestBinding.requestContexts(0, 100);
-
+                var requestContexts = await requestBinding.requestContexts(0, 1000);
                 var requests = requestContexts.map(function (context) {
                     return context.getObject();
                 });
+                requestBinding.destroy();
 
                 requests.sort(function (a, b) {
-                    return (b.createdAt || "").localeCompare(
-                        a.createdAt || ""
-                    );
+                    return (b.createdAt || "").localeCompare(a.createdAt || "");
                 });
 
-                // 3. Load approval records.
-                // EmployeeService restricts these records on the backend.
                 var approvalBinding = model.bindList(
                     "/Approvals",
                     undefined,
                     undefined,
                     undefined,
-                    {
-                        $select:
-                            "ID,travelRequest_ID,decision,comments,decisionDate"
-                    }
+                    { $select: "ID,travelRequest_ID,decision,comments,decisionDate" }
                 );
 
-                var approvalContexts =
-                    await approvalBinding.requestContexts(0, 500);
-
+                var approvalContexts = await approvalBinding.requestContexts(0, 500);
                 var approvals = approvalContexts.map(function (context) {
                     return context.getObject();
                 });
+                approvalBinding.destroy();
 
-                // 4. Find the latest approval for each travel request.
                 var approvalMap = {};
 
                 approvals.sort(function (a, b) {
-                    return (a.decisionDate || "").localeCompare(
-                        b.decisionDate || ""
-                    );
+                    return (a.decisionDate || "").localeCompare(b.decisionDate || "");
                 });
 
                 approvals.forEach(function (approval) {
                     approvalMap[approval.travelRequest_ID] = approval;
                 });
 
-                // 5. Prepare the Employee dashboard data.
+                var fallbackName = [
+                    employee.firstName || "",
+                    employee.lastName || ""
+                ].join(" ").trim();
+
                 var items = requests.map(function (request) {
                     var latestApproval = approvalMap[request.ID] || null;
-
-                    var status = request.status || "DRAFT";
+                    var status = RequestStatus.normalizeStatus(request.status);
                     var cost = Number(request.estimatedCost || 0);
 
                     return {
                         ID: request.ID,
-
-                        requestNumber:
-                            request.requestNumber || "—",
-
-                        origin:
-                            request.origin || "",
-
-                        destination:
-                            request.destination || "",
-
+                        requestNumber: request.requestNumber || "—",
+                        employeeName: request.employeeName || fallbackName || "Unknown",
+                        origin: request.origin || "",
+                        destination: request.destination || "",
+                        purpose: request.purpose || "",
+                        travelMode: request.travelMode || "Not specified",
                         travelDates:
                             this._formatDate(request.startDate) +
                             " – " +
                             this._formatDate(request.endDate),
-
                         costDisplay:
                             (request.currency || "EUR") +
                             " " +
                             cost.toFixed(2),
-
                         status: status,
-
-                        statusState:
-                            this._statusState(status),
-
-                        approvalDecision:
-                            latestApproval
-                                ? latestApproval.decision
-                                : "No decision yet",
-
-                        approvalState:
-                            latestApproval
-                                ? this._statusState(
-                                    latestApproval.decision
-                                )
-                                : "None",
-
-                        approvalDate:
-                            latestApproval
-                                ? this._formatDateTime(
-                                    latestApproval.decisionDate
-                                )
-                                : "Not available",
-
+                        statusState: RequestStatus.getStatusState(status),
                         adminComments:
                             latestApproval && latestApproval.comments
                                 ? latestApproval.comments
-                                : "No admin comments yet."
+                                : "—"
                     };
                 }.bind(this));
 
-                requestsModel.setProperty("/items", items);
+                requestsModel.setProperty("/allItems", items);
+                this._applyFilters();
 
             } catch (error) {
-                console.error(
-                    "My Travel Requests loading error:",
-                    error
-                );
+                console.error("My Travel Requests loading error:", error);
 
                 if (message) {
-                    message.setText(
-                        error.message ||
-                        "Unable to load your travel requests."
-                    );
+                    message.setText(error.message || "Unable to load your travel requests.");
                     message.setVisible(true);
                 }
-
             } finally {
                 requestsModel.setProperty("/loading", false);
             }

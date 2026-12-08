@@ -3,38 +3,35 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
-    displayBlock="true">
+    xmlns:layout="sap.ui.layout">
 
-    <Page
-        title="Create Travel Request"
-        showNavButton="true"
-        navButtonPress=".onNavBack">
-
+    <Page showHeader="false">
         <content>
-            <VBox class="formPageContent" width="100%">
+            <VBox class="formContainer">
 
-                <Title text="New Business Travel Request" level="H2"/>
-                <Text text="Enter your trip details and submit for approval."/>
+                <Title text="{pageModel>/pageTitle}" level="H1"/>
 
-                <Panel class="formPanel" expandable="false">
-                    <content>
-                        <VBox class="travelForm" width="100%">
+                <VBox class="appCard formCard">
+                    <Title text="Journey Information" level="H3" class="formSectionTitle"/>
 
-                            <Label text="Origin" required="true"/>
-                            <Input id="originInput" placeholder="e.g. Bengaluru"/>
+                    <layout:Grid
+                        defaultSpan="XL6 L6 M6 S12"
+                        hSpacing="1"
+                        vSpacing="0">
 
-                            <Label text="Destination" required="true"/>
-                            <Input id="destinationInput" placeholder="e.g. Berlin"/>
+                        <VBox class="formFieldCell">
+                            <Label text="Employee Name" required="true"/>
+                            <Input
+                                id="employeeNameInput"
+                                placeholder="Enter your full name"
+                                maxLength="100"
+                                width="100%"
+                                liveChange=".onEmployeeNameChange"/>
+                        </VBox>
 
-                            <Label text="Purpose of Travel" required="true"/>
-                            <TextArea
-                                id="purposeInput"
-                                rows="3"
-                                growing="true"
-                                placeholder="Describe the business purpose"/>
-
-                            <Label text="Travel Mode" required="true"/>
-                            <Select id="travelModeSelect" width="100%" selectedKey="Flight">
+                        <VBox class="formFieldCell">
+                            <Label text="Travel Mode"/>
+                            <Select id="travelModeSelect" width="100%">
                                 <items>
                                     <core:Item key="Flight" text="Flight"/>
                                     <core:Item key="Train" text="Train"/>
@@ -42,53 +39,128 @@
                                     <core:Item key="Car" text="Car"/>
                                 </items>
                             </Select>
+                        </VBox>
 
+                        <VBox class="formFieldCell">
+                            <Label text="Origin" required="true"/>
+                            <Input
+                                id="originInput"
+                                placeholder="Enter departure city"
+                                maxLength="100"
+                                width="100%"/>
+                        </VBox>
+
+                        <VBox class="formFieldCell">
+                            <Label text="Destination" required="true"/>
+                            <Input
+                                id="destinationInput"
+                                placeholder="Enter destination city"
+                                maxLength="100"
+                                width="100%"/>
+                        </VBox>
+
+                        <VBox class="formFieldCell">
+                            <layoutData>
+                                <layout:GridData span="XL12 L12 M12 S12"/>
+                            </layoutData>
+                            <Label text="Purpose of Travel" required="true"/>
+                            <TextArea
+                                id="purposeInput"
+                                placeholder="Explain the purpose of your business travel"
+                                rows="3"
+                                maxLength="500"
+                                width="100%"/>
+                        </VBox>
+
+                    </layout:Grid>
+                </VBox>
+
+                <VBox class="appCard formCard">
+                    <Title text="Travel Schedule" level="H3" class="formSectionTitle"/>
+
+                    <layout:Grid
+                        defaultSpan="XL6 L6 M6 S12"
+                        hSpacing="1"
+                        vSpacing="0">
+
+                        <VBox class="formFieldCell">
                             <Label text="Start Date" required="true"/>
                             <DatePicker
-                                id="startDate"
+                                id="startDatePicker"
                                 width="100%"
+                                placeholder="Select start date"
                                 valueFormat="yyyy-MM-dd"
-                                displayFormat="medium"
-                                placeholder="Select departure date"/>
+                                displayFormat="dd MMM yyyy"/>
+                        </VBox>
 
+                        <VBox class="formFieldCell">
                             <Label text="End Date" required="true"/>
                             <DatePicker
-                                id="endDate"
+                                id="endDatePicker"
                                 width="100%"
+                                placeholder="Select end date"
                                 valueFormat="yyyy-MM-dd"
-                                displayFormat="medium"
-                                placeholder="Select return date"/>
+                                displayFormat="dd MMM yyyy"/>
+                        </VBox>
 
+                    </layout:Grid>
+                </VBox>
+
+                <VBox class="appCard formCard">
+                    <Title text="Cost Information" level="H3" class="formSectionTitle"/>
+
+                    <layout:Grid
+                        defaultSpan="XL6 L6 M6 S12"
+                        hSpacing="1"
+                        vSpacing="0">
+
+                        <VBox class="formFieldCell">
                             <Label text="Estimated Cost (EUR)" required="true"/>
                             <Input
-                                id="estimatedCost"
+                                id="estimatedCostInput"
                                 type="Number"
-                                placeholder="e.g. 1200.00"
-                                description="EUR (two decimal places)"/>
-
-                            <MessageStrip
-                                id="formMessage"
-                                visible="false"
-                                showIcon="true"
-                                type="Error"/>
-
-                            <HBox class="formActions" justifyContent="End">
-                                <Button
-                                    text="Cancel"
-                                    type="Transparent"
-                                    press=".onNavBack"/>
-                                <Button
-                                    id="submitButton"
-                                    text="Submit Request"
-                                    type="Emphasized"
-                                    icon="sap-icon://paper-plane"
-                                    press=".onSubmit"/>
-                            </HBox>
-
+                                placeholder="Enter estimated travel cost"
+                                width="100%"/>
                         </VBox>
-                    </content>
-                </Panel>
+
+                    </layout:Grid>
+                </VBox>
+
             </VBox>
         </content>
+
+        <footer>
+            <Toolbar>
+                <ToolbarSpacer/>
+
+                <Button
+                    id="cancelButton"
+                    text="Cancel"
+                    type="Transparent"
+                    enabled="{= !${pageModel>/saving} }"
+                    press=".onCancel"/>
+
+                <Button
+                    id="saveDraftButton"
+                    text="Save as Draft"
+                    icon="sap-icon://save"
+                    busy="{pageModel>/savingDraft}"
+                    busyIndicatorDelay="0"
+                    enabled="{= !${pageModel>/saving} }"
+                    press=".onSaveDraft"/>
+
+                <Button
+                    id="submitButton"
+                    text="Submit Request"
+                    icon="sap-icon://paper-plane"
+                    type="Emphasized"
+                    busy="{pageModel>/submitting}"
+                    busyIndicatorDelay="0"
+                    enabled="{= !${pageModel>/saving} }"
+                    press=".onSubmit"/>
+
+            </Toolbar>
+        </footer>
+
     </Page>
 </mvc:View>

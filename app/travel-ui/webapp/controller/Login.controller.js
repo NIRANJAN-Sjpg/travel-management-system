@@ -43,7 +43,7 @@ sap.ui.define([
 
             this.getOwnerComponent().setServiceModel();
 
-            MessageToast.show("Welcome to Berlin Travel!");
+            MessageToast.show("Welcome to Inflection Travel!");
 
             this._navigateByRole(session.role);
         },

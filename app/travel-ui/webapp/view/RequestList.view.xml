@@ -1,95 +1,160 @@
 <mvc:View
     controllerName="berlin.travel.ui.controller.RequestList"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
 
-    <Page title="My Travel Requests"
-          showNavButton="true"
-          navButtonPress=".onNavBack">
-
+    <Page showHeader="false">
         <content>
-            <VBox class="requestsContent" width="100%">
+            <VBox class="pageContainer">
 
-                <HBox justifyContent="SpaceBetween" alignItems="Center">
-                    <VBox>
-                        <Title text="My Travel Requests" level="H2"/>
-                        <Text text="Track your business travel applications and approval decisions."/>
-                    </VBox>
-                    <Button icon="sap-icon://refresh"
-                            tooltip="Refresh requests"
-                            press=".onRefresh"/>
-                </HBox>
+                <VBox>
+                    <Title text="{requests>/pageTitle}" level="H1"/>
+                    <Text text="{requests>/pageSubtitle}" class="tableCardSubtitle"/>
+                </VBox>
 
                 <MessageStrip
                     id="requestMessage"
                     visible="false"
                     showIcon="true"
-                    type="Error"
-                    class="requestMessage"/>
+                    type="Error"/>
 
-                <Table
-                    id="requestsTable"
-                    items="{requests>/items}"
-                    growing="true"
-                    growingThreshold="10"
-                    noDataText="You have not submitted any travel requests yet."
-                    class="requestsTable">
-
-                    <columns>
-                        <Column width="8rem">
-                            <Text text="Request No."/>
-                        </Column>
-                        <Column>
-                            <Text text="Travel Route"/>
-                        </Column>
-                        <Column minScreenWidth="Tablet" demandPopin="true">
-                            <Text text="Travel Dates"/>
-                        </Column>
-                        <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End">
-                            <Text text="Estimated Cost"/>
-                        </Column>
-                        <Column width="9rem">
-                            <Text text="Status"/>
-                        </Column>
-                    </columns>
-
-                    <items>
-                        <ColumnListItem vAlign="Middle">
-                            <cells>
-                                <Text text="{requests>requestNumber}"/>
-                                <VBox>
-                                    <Text text="{requests>origin}"/>
-                                    <Text text="{requests>destination}" class="routeDestination"/>
-                                </VBox>
-                                <Text text="{requests>travelDates}"/>
-                                <Text text="{requests>costDisplay}"/>
-                                <ObjectStatus
-                                    text="{requests>status}"
-                                    state="{requests>statusState}"/>
-                            </cells>
-                        </ColumnListItem>
-                    </items>
-                </Table>
-
-                <Title text="Approval Comments" level="H3" class="commentsTitle"/>
-
-                <List
-                    items="{requests>/items}"
-                    noDataText="No approval comments available."
-                    showSeparators="Inner">
-
-                    <CustomListItem>
-                        <VBox class="commentItem">
-                            <HBox justifyContent="SpaceBetween">
-                                <Title text="{requests>requestNumber}" level="H5"/>
-                                <ObjectStatus
-                                    text="{requests>approvalDecision}"
-                                    state="{requests>approvalState}"/>
-                            </HBox>
-                            <Text text="{requests>adminComments}" wrapping="true"/>
+                <VBox class="appCard filterCard">
+                    <HBox wrap="Wrap" alignItems="End" class="filterRow">
+                        <VBox class="filterFieldGroup">
+                            <Label text="Search" class="filterFieldLabel"/>
+                            <SearchField
+                                id="requestSearch"
+                                width="16rem"
+                                value="{requests>/searchQuery}"
+                                placeholder="Search request, origin, destination"
+                                search=".onApplyFilters"
+                                liveChange=".onSearchLiveChange"/>
                         </VBox>
-                    </CustomListItem>
-                </List>
+
+                        <VBox class="filterFieldGroup">
+                            <Label text="Status" class="filterFieldLabel"/>
+                            <Select
+                                id="statusFilterSelect"
+                                width="12rem"
+                                selectedKey="{requests>/selectedStatus}"
+                                change=".onStatusFilterChange">
+                                <items>
+                                    <core:Item key="ALL" text="All"/>
+                                    <core:Item key="SUBMITTED" text="Submitted"/>
+                                    <core:Item key="APPROVED" text="Approved"/>
+                                    <core:Item key="REJECTED" text="Rejected"/>
+                                    <core:Item key="DRAFT" text="Draft"/>
+                                </items>
+                            </Select>
+                        </VBox>
+
+                        <VBox class="filterFieldGroup">
+                            <Label text="Employee Name" class="filterFieldLabel"/>
+                            <Input
+                                id="employeeNameSearch"
+                                width="14rem"
+                                value="{requests>/employeeNameQuery}"
+                                placeholder="Filter by employee name"
+                                liveChange=".onEmployeeNameChange"
+                                submit=".onApplyFilters"/>
+                        </VBox>
+
+                        <HBox class="filterRow">
+                            <Button
+                                text="Go"
+                                type="Emphasized"
+                                press=".onApplyFilters"/>
+                            <Button
+                                text="Clear"
+                                type="Transparent"
+                                press=".onClearFilters"/>
+                        </HBox>
+                    </HBox>
+                </VBox>
+
+                <VBox class="appCard tableCard">
+                    <HBox justifyContent="SpaceBetween" alignItems="Center" class="tableCardHeader">
+                        <Title
+                            text="{= ${requests>/pageTitle} + ' (' + ${requests>/items/length} + ')' }"
+                            level="H3"
+                            class="tableCardTitle"/>
+                        <HBox class="filterRow">
+                            <Button
+                                text="Create"
+                                icon="sap-icon://add"
+                                type="Emphasized"
+                                press=".onCreateRequest"/>
+                            <Button
+                                icon="sap-icon://refresh"
+                                tooltip="Refresh requests"
+                                type="Transparent"
+                                press=".onRefresh"/>
+                        </HBox>
+                    </HBox>
+
+                    <Table
+                        id="requestsTable"
+                        items="{requests>/items}"
+                        growing="true"
+                        growingThreshold="15"
+                        busy="{requests>/loading}"
+                        noDataText="{requests>/noDataText}"
+                        class="requestsTable">
+
+                        <columns>
+                            <Column width="8rem">
+                                <Text text="Request No."/>
+                            </Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="Employee Name"/>
+                            </Column>
+                            <Column>
+                                <Text text="Route"/>
+                            </Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="Travel Dates"/>
+                            </Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End">
+                                <Text text="Estimated Cost"/>
+                            </Column>
+                            <Column width="8.5rem">
+                                <Text text="Status"/>
+                            </Column>
+                            <Column
+                                minScreenWidth="Desktop"
+                                demandPopin="true"
+                                visible="{= ${requests>/selectedStatus} === 'APPROVED' }">
+                                <Text text="Admin Comment"/>
+                            </Column>
+                        </columns>
+
+                        <items>
+                            <ColumnListItem
+                                type="Navigation"
+                                press=".onOpenRequest"
+                                vAlign="Middle">
+                                <cells>
+                                    <Text text="{requests>requestNumber}"/>
+                                    <Text text="{requests>employeeName}"/>
+                                    <VBox>
+                                        <Text text="{requests>origin}"/>
+                                        <Text text="{requests>destination}" class="routeDestination"/>
+                                    </VBox>
+                                    <Text text="{requests>travelDates}"/>
+                                    <Text text="{requests>costDisplay}"/>
+                                    <ObjectStatus
+                                        text="{requests>status}"
+                                        state="{requests>statusState}"
+                                        class="statusPill"/>
+                                    <Text
+                                        text="{requests>adminComments}"
+                                        wrapping="true"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </VBox>
 
             </VBox>
         </content>

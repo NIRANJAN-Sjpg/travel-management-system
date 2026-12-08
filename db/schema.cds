@@ -16,7 +16,8 @@ entity Employees : cuid, managed {
 
 entity TravelRequests : cuid, managed {
     requestNumber : String(30);
-    employee      : Association to Employees not null;
+    employeeName  : String(100) not null;
+    employee      : Association to Employees;
     destination   : String(100) not null;
     origin        : String(100) not null;
     purpose       : String(500) not null;

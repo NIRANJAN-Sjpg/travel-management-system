@@ -1,0 +1,181 @@
+<mvc:View
+    controllerName="berlin.travel.ui.controller.RequestObject"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:layout="sap.ui.layout">
+
+    <Page
+        id="requestObjectPage"
+        showHeader="false"
+        busy="{requestObject>/loading}">
+
+        <content>
+            <VBox class="pageContainer">
+
+                <HBox justifyContent="SpaceBetween" alignItems="Center">
+                    <Button
+                        text="{requestObject>/backButtonText}"
+                        icon="sap-icon://nav-back"
+                        type="Transparent"
+                        press=".onNavBack"/>
+
+                    <HBox class="filterRow">
+                        <Button
+                            icon="sap-icon://refresh"
+                            tooltip="Refresh"
+                            type="Transparent"
+                            press=".onRefresh"/>
+
+                        <Button
+                            text="Edit"
+                            icon="sap-icon://edit"
+                            type="Emphasized"
+                            visible="{requestObject>/canModify}"
+                            press=".onEdit"/>
+
+                        <Button
+                            text="Delete"
+                            icon="sap-icon://delete"
+                            type="Reject"
+                            visible="{requestObject>/canModify}"
+                            press=".onDelete"/>
+
+                        <Button
+                            text="Approve"
+                            icon="sap-icon://accept"
+                            type="Accept"
+                            visible="{requestObject>/isAdmin}"
+                            enabled="{= ${requestObject>/status} === 'SUBMITTED' }"
+                            press=".onApprove"/>
+
+                        <Button
+                            text="Reject"
+                            icon="sap-icon://decline"
+                            type="Reject"
+                            visible="{requestObject>/isAdmin}"
+                            enabled="{= ${requestObject>/status} === 'SUBMITTED' }"
+                            press=".onReject"/>
+                    </HBox>
+                </HBox>
+
+                <VBox class="appCard objectHeaderCard">
+                    <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="objectTitleRow">
+                        <Title
+                            text="{requestObject>/headerTitle}"
+                            level="H1"
+                            class="objectMainTitle"/>
+                        <ObjectStatus
+                            text="{requestObject>/status}"
+                            state="{requestObject>/statusState}"
+                            class="statusPill"/>
+                    </HBox>
+
+                    <layout:Grid
+                        defaultSpan="XL2 L2 M4 S6"
+                        hSpacing="1"
+                        vSpacing="1">
+
+                        <VBox class="objectMetaItem">
+                            <Label text="Request No." class="objectMetaLabel"/>
+                            <Text text="{requestObject>/requestNumber}" class="objectMetaValue"/>
+                        </VBox>
+
+                        <VBox class="objectMetaItem">
+                            <Label text="Employee Name" class="objectMetaLabel"/>
+                            <Text text="{requestObject>/employeeName}" class="objectMetaValue"/>
+                        </VBox>
+
+                        <VBox class="objectMetaItem">
+                            <Label text="Travel Dates" class="objectMetaLabel"/>
+                            <Text text="{requestObject>/travelDatesDisplay}" class="objectMetaValue"/>
+                        </VBox>
+
+                        <VBox class="objectMetaItem">
+                            <Label text="Estimated Cost" class="objectMetaLabel"/>
+                            <Text text="{requestObject>/costDisplay}" class="objectMetaValue"/>
+                        </VBox>
+
+                        <VBox class="objectMetaItem">
+                            <Label text="Created On" class="objectMetaLabel"/>
+                            <Text text="{requestObject>/createdAtDisplay}" class="objectMetaValue"/>
+                        </VBox>
+
+                    </layout:Grid>
+                </VBox>
+
+                <IconTabBar
+                    id="objectTabBar"
+                    expandable="false"
+                    class="objectTabBar">
+                    <items>
+
+                        <IconTabFilter text="General Information" key="general">
+                            <layout:Grid
+                                defaultSpan="XL4 L4 M6 S12"
+                                hSpacing="1"
+                                vSpacing="1">
+
+                                <VBox class="appCard objectDetailCard">
+                                    <Title text="Journey Details" level="H3" class="objectDetailTitle"/>
+
+                                    <Label text="Employee Name" class="objectMetaLabel"/>
+                                    <Text text="{requestObject>/employeeName}"/>
+
+                                    <Label text="Origin" class="objectMetaLabel sapUiSmallMarginTop"/>
+                                    <Text text="{requestObject>/origin}"/>
+
+                                    <Label text="Destination" class="objectMetaLabel sapUiSmallMarginTop"/>
+                                    <Text text="{requestObject>/destination}"/>
+
+                                    <Label text="Travel Mode" class="objectMetaLabel sapUiSmallMarginTop"/>
+                                    <Text text="{requestObject>/travelMode}"/>
+                                </VBox>
+
+                                <VBox class="appCard objectDetailCard">
+                                    <Title text="Schedule &amp; Cost" level="H3" class="objectDetailTitle"/>
+
+                                    <Label text="Start Date" class="objectMetaLabel"/>
+                                    <Text text="{requestObject>/startDateDisplay}"/>
+
+                                    <Label text="End Date" class="objectMetaLabel sapUiSmallMarginTop"/>
+                                    <Text text="{requestObject>/endDateDisplay}"/>
+
+                                    <Label text="Estimated Cost" class="objectMetaLabel sapUiSmallMarginTop"/>
+                                    <ObjectNumber
+                                        number="{requestObject>/estimatedCost}"
+                                        unit="{requestObject>/currency}"/>
+                                </VBox>
+
+                                <VBox class="appCard objectDetailCard">
+                                    <Title text="Purpose" level="H3" class="objectDetailTitle"/>
+                                    <Text text="{requestObject>/purpose}" wrapping="true"/>
+                                </VBox>
+
+                            </layout:Grid>
+                        </IconTabFilter>
+
+                        <IconTabFilter text="Approval" key="approval">
+                            <VBox class="appCard objectDetailCard">
+                                <Title text="Approval History" level="H3" class="objectDetailTitle"/>
+
+                                <List
+                                    items="{requestObject>/comments}"
+                                    noDataText="No approval decision recorded yet."
+                                    showSeparators="Inner">
+                                    <StandardListItem
+                                        title="{requestObject>decision}"
+                                        description="{requestObject>comments}"
+                                        info="{= ${requestObject>decidedBy} + ' · ' + ${requestObject>decisionDateDisplay} }"
+                                        icon="sap-icon://comment"/>
+                                </List>
+                            </VBox>
+                        </IconTabFilter>
+
+                    </items>
+                </IconTabBar>
+
+            </VBox>
+        </content>
+
+    </Page>
+</mvc:View>

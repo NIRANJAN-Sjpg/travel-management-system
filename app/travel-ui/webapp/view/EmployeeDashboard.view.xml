@@ -4,72 +4,172 @@
     xmlns="sap.m"
     xmlns:layout="sap.ui.layout">
 
-    <Page title="Employee Workspace" class="dashboardPage">
-        <customHeader>
-            <Toolbar>
-                <Title text="Inflection Travel Management" level="H2"/>
-                <ToolbarSpacer/>
-                <Text id="employeeIdentity"/>
-                <Button icon="sap-icon://log" text="Logout"
-                    type="Transparent" press=".onLogout"/>
-            </Toolbar>
-        </customHeader>
-
+    <Page showHeader="false" class="dashboardPage">
         <content>
-            <VBox class="dashboardContent" width="100%">
-                <VBox class="dashboardWelcome">
-                    <Title id="employeeWelcome" text="Welcome" level="H1"/>
-                    <Text text=""
-                        class="dashboardSubtitle" visible="false"/>
+            <VBox class="pageContainer">
+                <VBox class="heroBanner">
+                    <Title text="{dashboard>/greeting}" level="H1" class="heroGreeting"/>
+                    <Text text="Welcome to Inflexion Travel Management" class="heroWelcome"/>
+                    <Text text="{dashboard>/todayText}" class="heroDate"/>
+                    <Text text="{dashboard>/summaryText}" class="heroSummary"/>
                 </VBox>
 
-                <Title text="Employee Services" level="H2"
-                    class="sectionTitle"/>
+                <Title text="Requests" level="H2" class="sectionHeading"/>
 
                 <layout:Grid
                     defaultSpan="XL3 L3 M6 S12"
                     hSpacing="1"
-                    vSpacing="1" class="dashboardGrid">
+                    vSpacing="1"
+                    class="kpiGrid">
 
-                    <GenericTile header="Create Travel Request"
-                        subheader="Submit a new business trip"
-                        press=".onCreateRequest" class="berlinDashboardTile">
+                    <GenericTile
+                        header="Create Travel Request"
+                        subheader="New trip application"
+                        press=".onCreateRequest"
+                        class="appCard kpiTile">
                         <tileContent>
                             <TileContent>
-                                <ImageContent src="sap-icon://add-document"/>
+                                <ImageContent src="sap-icon://add"/>
                             </TileContent>
                         </tileContent>
                     </GenericTile>
 
-                    <GenericTile header="My Travel Requests"
-                        subheader="Track status and admin comments"
-                        press=".onMyRequests" class="berlinDashboardTile">
+                    <GenericTile
+                        header="My Travel Requests"
+                        subheader="All your requests"
+                        press=".onMyRequests"
+                        class="appCard kpiTile">
                         <tileContent>
                             <TileContent>
-                                <ImageContent src="sap-icon://list"/>
+                                <NumericContent
+                                    value="{dashboard>/totalRequests}"
+                                    icon="sap-icon://list"/>
                             </TileContent>
                         </tileContent>
                     </GenericTile>
 
-                    <GenericTile header="My Profile"
-                        subheader="View your employee information"
-                        press=".onProfile" class="berlinDashboardTile">
+                    <GenericTile
+                        header="Pending Requests"
+                        subheader="Awaiting approval"
+                        press=".onPendingRequests"
+                        class="appCard kpiTile">
                         <tileContent>
                             <TileContent>
-                                <ImageContent src="sap-icon://employee"/>
+                                <NumericContent
+                                    value="{dashboard>/pendingRequests}"
+                                    valueColor="Critical"
+                                    icon="sap-icon://pending"/>
                             </TileContent>
                         </tileContent>
                     </GenericTile>
 
-                    <GenericTile header="Travel Guidelines"
-                        subheader="Read company travel policies"
-                        press=".onGuidelines" class="berlinDashboardTile">
+                    <GenericTile
+                        header="Approved Requests"
+                        subheader="Approved trips"
+                        press=".onApprovedRequests"
+                        class="appCard kpiTile">
                         <tileContent>
                             <TileContent>
-                                <ImageContent src="sap-icon://book"/>
+                                <NumericContent
+                                    value="{dashboard>/approvedRequests}"
+                                    valueColor="Good"
+                                    icon="sap-icon://accept"/>
                             </TileContent>
                         </tileContent>
                     </GenericTile>
+
+                </layout:Grid>
+
+                <layout:Grid
+                    defaultSpan="XL8 L8 M12 S12"
+                    hSpacing="1"
+                    vSpacing="1"
+                    class="homeSecondaryGrid">
+
+                    <VBox class="appCard tableCard">
+                        <layoutData>
+                            <layout:GridData span="XL8 L8 M12 S12"/>
+                        </layoutData>
+
+                        <HBox justifyContent="SpaceBetween" alignItems="Center" class="tableCardHeader">
+                            <Title text="Recent Requests" level="H3" class="tableCardTitle"/>
+                            <Link text="View all" press=".onMyRequests"/>
+                        </HBox>
+
+                        <Table
+                            id="employeeRecentTable"
+                            items="{dashboard>/recentRequests}"
+                            busy="{dashboard>/loading}"
+                            noDataText="No requests yet"
+                            class="requestsTable">
+                            <columns>
+                                <Column width="6.5rem">
+                                    <Text text="Request No."/>
+                                </Column>
+                                <Column minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="Employee Name"/>
+                                </Column>
+                                <Column>
+                                    <Text text="Route"/>
+                                </Column>
+                                <Column minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="Travel Dates"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Status"/>
+                                </Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem
+                                    type="Navigation"
+                                    press=".onOpenRequest"
+                                    vAlign="Middle">
+                                    <cells>
+                                        <Text text="{dashboard>requestNumber}"/>
+                                        <Text text="{dashboard>employeeName}"/>
+                                        <Text text="{dashboard>routeDisplay}"/>
+                                        <Text text="{dashboard>travelDates}"/>
+                                        <ObjectStatus
+                                            text="{dashboard>status}"
+                                            state="{dashboard>statusState}"
+                                            class="statusPill"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </VBox>
+
+                    <VBox class="appCard guidelinesCard">
+                        <layoutData>
+                            <layout:GridData span="XL4 L4 M12 S12"/>
+                        </layoutData>
+
+                        <Title text="Travel Guidelines" level="H3" class="tableCardTitle"/>
+
+                        <List showSeparators="Inner">
+                            <StandardListItem
+                                title="Submit requests before booking"
+                                description="Raise your travel request prior to making any reservations."
+                                icon="sap-icon://create-form"/>
+                            <StandardListItem
+                                title="Provide accurate dates and cost"
+                                description="Enter exact travel dates, route, and estimated cost."
+                                icon="sap-icon://calendar"/>
+                            <StandardListItem
+                                title="Wait for approval"
+                                description="Do not confirm non-refundable bookings until approved."
+                                icon="sap-icon://accept"/>
+                            <StandardListItem
+                                title="Report itinerary changes"
+                                description="Notify your administrator promptly of any schedule updates."
+                                icon="sap-icon://notification"/>
+                        </List>
+
+                        <Text
+                            text="Actual spending limits and reimbursements follow the latest official company policy."
+                            wrapping="true"
+                            class="guidelinesNote"/>
+                    </VBox>
 
                 </layout:Grid>
             </VBox>

@@ -4,56 +4,193 @@
     xmlns="sap.m"
     xmlns:layout="sap.ui.layout">
 
-    <Page title="Administration" class="dashboardPage">
-        <customHeader>
-            <Toolbar>
-                <Title text="Inflection Travel Management" level="H2"/>
-                <ToolbarSpacer/>
-                <Text id="adminIdentity"/>
-                <Button icon="sap-icon://log" text="Logout"
-                    type="Transparent" press=".onLogout"/>
-            </Toolbar>
-        </customHeader>
-
+    <Page showHeader="false" class="dashboardPage">
         <content>
-            <VBox class="dashboardContent" width="100%">
-                <VBox class="dashboardWelcome">
-                    <Title id="adminWelcome" text="Welcome Administrator"
-                        level="H1"/>
+            <VBox class="pageContainer">
+                <VBox class="heroBanner">
+                    <Title text="{adminDashboard>/greeting}" level="H1" class="heroGreeting"/>
+                    <Text text="Welcome to Inflexion Travel Management" class="heroWelcome"/>
+                    <Text text="{adminDashboard>/todayText}" class="heroDate"/>
+                    <Text text="{adminDashboard>/summaryText}" class="heroSummary"/>
                 </VBox>
 
-                <Title text="Administration Services" level="H2"
-                    class="sectionTitle"/>
+                <Title text="Requests" level="H2" class="sectionHeading"/>
 
                 <layout:Grid
-                    defaultSpan="XL6 L6 M6 S12"
+                    defaultSpan="XL3 L3 M6 S12"
                     hSpacing="1"
                     vSpacing="1"
-                    class="dashboardGrid">
+                    class="kpiGrid">
 
                     <GenericTile
-                        header="Travel Request Management"
-                        subheader="View, approve or reject employee requests"
-                        press=".onRequestManagement"
-                        class="berlinDashboardTile">
+                        header="All Travel Requests"
+                        subheader="All employee trips"
+                        press=".onAllRequests"
+                        class="appCard kpiTile">
                         <tileContent>
                             <TileContent>
-                                <ImageContent src="sap-icon://documents"/>
+                                <NumericContent
+                                    value="{adminDashboard>/totalRequests}"
+                                    icon="sap-icon://documents"/>
                             </TileContent>
                         </tileContent>
                     </GenericTile>
 
                     <GenericTile
-                        header="Employee Management"
-                        subheader="View employee records and status"
-                        press=".onEmployees"
-                        class="berlinDashboardTile">
+                        header="Pending Approval"
+                        subheader="Waiting for decision"
+                        press=".onPendingRequests"
+                        class="appCard kpiTile">
                         <tileContent>
                             <TileContent>
-                                <ImageContent src="sap-icon://group"/>
+                                <NumericContent
+                                    value="{adminDashboard>/pendingRequests}"
+                                    valueColor="Critical"
+                                    icon="sap-icon://pending"/>
                             </TileContent>
                         </tileContent>
                     </GenericTile>
+
+                    <GenericTile
+                        header="Approved Requests"
+                        subheader="Approved trips"
+                        press=".onApprovedRequests"
+                        class="appCard kpiTile">
+                        <tileContent>
+                            <TileContent>
+                                <NumericContent
+                                    value="{adminDashboard>/approvedRequests}"
+                                    valueColor="Good"
+                                    icon="sap-icon://accept"/>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        header="Rejected Requests"
+                        subheader="Rejected trips"
+                        press=".onRejectedRequests"
+                        class="appCard kpiTile">
+                        <tileContent>
+                            <TileContent>
+                                <NumericContent
+                                    value="{adminDashboard>/rejectedRequests}"
+                                    valueColor="Error"
+                                    icon="sap-icon://decline"/>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                </layout:Grid>
+
+                <layout:Grid
+                    defaultSpan="XL6 L6 M12 S12"
+                    hSpacing="1"
+                    vSpacing="1"
+                    class="homeSecondaryGrid">
+
+                    <VBox class="appCard tableCard">
+                        <HBox justifyContent="SpaceBetween" alignItems="Center" class="tableCardHeader">
+                            <Title text="Needs Your Action" level="H3" class="tableCardTitle"/>
+                            <Link text="View all" press=".onPendingRequests"/>
+                        </HBox>
+
+                        <Table
+                            id="adminActionTable"
+                            items="{adminDashboard>/pendingActionItems}"
+                            busy="{adminDashboard>/loading}"
+                            noDataText="Nothing needs your action"
+                            class="requestsTable">
+                            <columns>
+                                <Column width="6rem">
+                                    <Text text="Request No."/>
+                                </Column>
+                                <Column minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="Employee Name"/>
+                                </Column>
+                                <Column>
+                                    <Text text="Route"/>
+                                </Column>
+                                <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="Estimated Cost"/>
+                                </Column>
+                                <Column width="6.5rem">
+                                    <Text text="Actions"/>
+                                </Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem vAlign="Middle">
+                                    <cells>
+                                        <Text text="{adminDashboard>requestNumber}"/>
+                                        <Text text="{adminDashboard>employeeName}"/>
+                                        <Text text="{adminDashboard>routeDisplay}"/>
+                                        <Text text="{adminDashboard>costDisplay}"/>
+                                        <HBox alignItems="Center">
+                                            <Button
+                                                icon="sap-icon://accept"
+                                                tooltip="Approve request"
+                                                type="Accept"
+                                                press=".onApproveRequest"/>
+                                            <Button
+                                                icon="sap-icon://decline"
+                                                tooltip="Reject request"
+                                                type="Reject"
+                                                press=".onRejectRequest"/>
+                                        </HBox>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </VBox>
+
+                    <VBox class="appCard tableCard">
+                        <HBox justifyContent="SpaceBetween" alignItems="Center" class="tableCardHeader">
+                            <Title text="Recent Requests" level="H3" class="tableCardTitle"/>
+                            <Link text="View all" press=".onAllRequests"/>
+                        </HBox>
+
+                        <Table
+                            id="adminRecentTable"
+                            items="{adminDashboard>/recentRequests}"
+                            busy="{adminDashboard>/loading}"
+                            noDataText="No requests yet"
+                            class="requestsTable">
+                            <columns>
+                                <Column width="6rem">
+                                    <Text text="Request No."/>
+                                </Column>
+                                <Column minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="Employee Name"/>
+                                </Column>
+                                <Column>
+                                    <Text text="Route"/>
+                                </Column>
+                                <Column minScreenWidth="Desktop" demandPopin="true">
+                                    <Text text="Travel Dates"/>
+                                </Column>
+                                <Column width="7.5rem">
+                                    <Text text="Status"/>
+                                </Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem
+                                    type="Navigation"
+                                    press=".onOpenRequest"
+                                    vAlign="Middle">
+                                    <cells>
+                                        <Text text="{adminDashboard>requestNumber}"/>
+                                        <Text text="{adminDashboard>employeeName}"/>
+                                        <Text text="{adminDashboard>routeDisplay}"/>
+                                        <Text text="{adminDashboard>travelDates}"/>
+                                        <ObjectStatus
+                                            text="{adminDashboard>status}"
+                                            state="{adminDashboard>statusState}"
+                                            class="statusPill"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </VBox>
 
                 </layout:Grid>
             </VBox>

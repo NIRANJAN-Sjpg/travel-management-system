@@ -1,62 +1,40 @@
 sap.ui.define([], function () {
-  "use strict";
+    "use strict";
 
-  var SESSION_KEY = "berlinTravelSession";
+    var ROLE_KEY = "inflexionTravelRole";
 
-  var USERS = {
-    employee1: {
-      password: "emp123",
-      role: "Employee"
-    },
-    admin1: {
-      password: "admin123",
-      role: "Admin"
-    }
-  };
+    var ROLE_CREDENTIALS = {
+        Employee: {
+            username: "employee1",
+            password: "emp123",
+            role: "Employee"
+        },
+        Admin: {
+            username: "admin1",
+            password: "admin123",
+            role: "Admin"
+        }
+    };
 
-  return {
-    authenticate: function (username, password) {
-      var user = USERS[username];
+    return {
+        setRole: function (role) {
+            var validRole = ROLE_CREDENTIALS[role] ? role : "Employee";
+            sessionStorage.setItem(ROLE_KEY, validRole);
+            return ROLE_CREDENTIALS[validRole];
+        },
 
-      if (!user || user.password !== password) {
-        return null;
-      }
+        getRole: function () {
+            var stored = sessionStorage.getItem(ROLE_KEY);
+            return ROLE_CREDENTIALS[stored] ? stored : "Employee";
+        },
 
-      var session = {
-        username: username,
-        password: password,
-        role: user.role
-      };
+        getSession: function () {
+            return ROLE_CREDENTIALS[this.getRole()];
+        },
 
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      return session;
-    },
-
-    getSession: function () {
-      var value = sessionStorage.getItem(SESSION_KEY);
-
-      if (!value) {
-        return null;
-      }
-
-      try {
-        return JSON.parse(value);
-      } catch (error) {
-        sessionStorage.removeItem(SESSION_KEY);
-        return null;
-      }
-    },
-
-    getAuthHeader: function () {
-      var session = this.getSession();
-
-      return session
-        ? "Basic " + btoa(session.username + ":" + session.password)
-        : null;
-    },
-
-    logout: function () {
-      sessionStorage.removeItem(SESSION_KEY);
-    }
-  };
+        getAuthHeader: function () {
+            var session = this.getSession();
+            return "Basic " + btoa(session.username + ":" + session.password);
+        }
+    };
 });
